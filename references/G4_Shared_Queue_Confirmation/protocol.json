@@ -1,0 +1,46 @@
+{
+  "study": "G4 shared-service confirmation v1, 2026-11-26",
+  "prior_archive_sha256": "776855b19d8d45afdc21f4a4269739d7240123d0ea4064e5000e9411fd8737ac",
+  "natural_n_per_pool": 24000,
+  "pilot_pools": 16,
+  "min_pools": 48,
+  "max_pools": 192,
+  "primary": [
+    "normal_uniform",
+    "congested_selective"
+  ],
+  "scenarios": [
+    "normal_uniform",
+    "congested_selective",
+    "normal_selective",
+    "congested_uniform",
+    "common_outage",
+    "switching",
+    "selective_archive25"
+  ],
+  "seeds": {
+    "natural_pilot": 88410000,
+    "natural_confirm": 94750000,
+    "matched_confirm": 75160000,
+    "test": 56840000
+  },
+  "seeding": "Independent absolute seed = stage base + 10000*scenario_index + replicate index. All arms reset to one world per pool, including arrival/service randomness. Pilot IDs never enter confirmation. No retuning or re-use of earlier tapes.",
+  "workload": "Three equiprobable initial layouts, exactly balanced then shuffled per pool. Eight identical first-come, first-served workers shared by both paid service types. Poisson arrivals 5.5 per minute normal and 10.5 congested. Tie order is immutable randomized request index. Start empty, follow every request through terminal. Late/no-longer-needed service consumes the worker to completion. No retry or refund. Client times 0 to 4 inclusive. Only actual expiry closes a slot. At horizon a late native lookup is unresolved, then original terminal choice applies.",
+  "emissions": "Uniform warning coverage .80/.80 for shortage/available. Selective .60/.95. Sensitivity .90 and false alarm .05 among timely warnings. Common_outage uses congested selective with random phase; for 20 of each 120 minutes warning/push-independent side-denial channels suppressed, paid starts get 2 extra service minutes and half their native valid responses are lost. The previously subscribed budget push retains its parent law. Switching alternates uniform and selective every 140 minutes under normal traffic, random start. Archive25 under congested selective discards 75% of negative audit labels after delivery. Hash-frozen parent governs other laws.",
+  "arms": [
+    "rule",
+    "first_receipt",
+    "learned_2",
+    "fixed_low",
+    "fixed_high",
+    "adaptive"
+  ],
+  "candidate": "One frozen full-stream candidate: parent first_receipt outside repeat AND busy, learned_2 inside. Hold high-risk both-unknown executions, use parallel two-minute denial on failed native approval followed by budget verification, start early paid lookup for eligible high-risk subscribed push; veto otherwise committed repeat requests on delivered positive warning when budget unresolved and no legal query. At the original high-risk alarm, positive warning triggers strict paid verification, clear permits run, absent warning uses quota. Randomized sentinel 1/6. Cold .5, after 10 published labels use last 24 signed sentinel returns per pool, Beta(1,1), threshold .25, low 1/6 or high .75. Publish at least 16 subsequent eligible unacknowledged opportunities after dispatch and after actual timely signed service. Fixed controls change only quota.",
+  "natural_metrics": "U=feasible useful runs, W=wrong runs. Loss units = 18W + 6(feasible-U) + .32*B + .48*A. Primary error upper 95% bound of W_adaptive-W_rule<=0 and completion lower bound of U_adaptive-.1U_rule-.9U_learned>=0 in each co-primary scenario. Both required. Economic improvement separate: upper bound of loss_adaptive-loss_first_receipt<0. Report additional loss vs fixed-low and conditional decision about adaptive routing. Both baselines face their own queue. Naturally variable traffic, no padding. Tier 0 requests always use exactly first_receipt under adaptive and first_receipt; their paired difference isolates externalities. Measure discordance, late and wait, fees, dispatch.",
+  "inference": "Equal-size independent service pools are resampling and t-interval units; paired differences within pool. Two-sided Student-t 95%. Intersection of co-primary requirements. Secondary intervals descriptive, no winner selected. Pilot sample sizing using observed between-pool SD of paired endpoints incl within-pool dependence, reference planning differences .035 percentage point W, .05 pp U, .006 loss units per request. Ceil(max over both primary environments and three endpoints of ((1.96+.842)*SD/difference)^2) bounded to [48,192]. Contrasts against zero unchanged. Report pilot discordance, effective design effect, effect-specific resolution, limiting cap if any.",
+  "matched": {
+    "pools": 192,
+    "slots": 768,
+    "design": "Two concurrent unacknowledged approved repeat requests per minute in distinct streams; exactly one budget call; unchosen executes, chosen requires valid positive before closure and by deadline. Real accompanying background calls, count/type/time and fees identical in both arms. 8 workers, Poisson background 2.0 normal or 4.3 congested per minute, B/A 60/40. Background has own four-minute deadline and random earlier expiry. Random initial side. Missing-budget risk rates .10 and .04/.085 conditioned on the earlier warning model. Uniform comparator vs prior matched allocation rule: Beta(1,3) posterior mean of published signed selected receipts from previous 48 slots, lag 4. If difference exceeds one posterior SD, choose riskier side with .85 probability, else .5. Never use regime, unsampled labels or future returns. Fixed conditional workload; independent from full-stream trial. Regimes stationary normal, stationary congested, switch128, switch16, equal_risk, lag32, archive25, common_outage. Each pool starts cold. Report U/W and savings per 1000 pairs, incident waiting/late/benefit for unchanged background traffic, plus achieved alignment. Only stationary conditions are designated scope for a matched-routing gain, both upper wrong/ lower savings criteria required in both; others stress. Preserve the most recent signed-guard extension as the sole primary matched router. Memory48 stays a comparator. The guard uses signed rolling 12/48-slot predictors and their inverses, 192-slot propensity-weighted logged scores of returned shortfall minus .25, one-sided 1.64 standard-error screening, minimum matured index 23. Suppress predictor windows shorter than twice the publication lag. Uniform fallback. A single ordinary randomized comparison is shared by all arms. Also run geometric mean 16/128 and independent-regime reassignments."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "protocol": "G4-F08-development-v1",
+  "stage": "fixture",
+  "planned": [
+    {
+      "condition": "fixture",
+      "scenario": 0,
+      "pool": 0,
+      "seed": null,
+      "n": 25
+    }
+  ],
+  "completed": [
+    "fixture-0"
+  ],
+  "status": "complete",
+  "frozen_inputs": {
+    "references/G4_Shared_Queue_Confirmation/src/natural.cpp": "d55eb22ce49a09c5601131175ca8cf3ac68b3b0cd84aaa2a2ae5ea42193da1a4",
+    "references/G4_Shared_Queue_Confirmation/src/common.hpp": "f3c8f4e1de6e3a259cc9aca230dddd8566591eaa8d1eb7219b0074d5ae6b2f8f",
+    "references/G4_Shared_Queue_Confirmation/output/action_table.txt": "9ea7ee47e9b50ef5099d7321cd8eb0d6d754a35c8cff6ba19908f10511e815b1",
+    "load-routing/load_router.cpp": "9713ac379c7b9f5e973d3468d19994e45ab66bec9ad0b087f06317948cce67b7",
+    "load-routing/protocol.json": "06bc166451c6abd42728dda4d1e5152657c3c62a1cc6d6987dea438bd77e36da"
+  },
+  "sources": {
+    "run.py": "12ed724d08f2559211f1341c1043e4732b4729e895c2471ed7b2e3a946bae127",
+    "scheduler.hpp": "d6be53256a9e1021e174a9005e4f292c5b2c34d4489dbc2cb40a8b40b41eaa80",
+    "pilot.cpp": "901a6dcf5287f99cde5170d55e6f1306882ad77a61dd87da81b353a95f88c657",
+    "protocol.json": "eb2a293772b85bde7034979f7827f668dc544952819286302ab12a4cb5427352"
+  },
+  "head": "96166b8926efa3e8b01f841e3c952968ff9f42f1",
+  "python": "3.12.14",
+  "os": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+  "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+  "flags": [
+    "-std=c++17",
+    "-O2"
+  ],
+  "threads": 1,
+  "device": "CPU",
+  "model": "frozen action table",
+  "binary_sha256": "c2faf22ce72f549c6f8bb02cd1abb9c5eab063c5ed7ecba5523521884d6d4cd7",
+  "results_sha256": {
+    "fixture-0/audits.csv": "d82ffeb0730342462cc7fd214edb6fb479266bd92d5490a87c8db5d846060350",
+    "fixture-0/decisions.csv": "48b090ecca92974f02b3a302f16913f3c828fc0875c046b3868dc110c013327b",
+    "fixture-0/jobs.csv": "ab4dfee56319a54e7843f86a370c266b9034b89a076686317b2387ebad028d1d",
+    "fixture-0/requests.csv": "247bf962b5a7bbbad6de4c4453991829a75f3f821ee402402ab2a4a36670616f",
+    "paired.csv": "6632f76a1c4539c5d61b668203112ffe5938dc0555094e4bf607cc7e3cca534c",
+    "pools.csv": "7f41478a774490aae7c9bcac92722902bf853c15e9fd6115344dc19c4422e9b3"
+  },
+  "archive_note": "Portable fixture receipt. The measured file digests are original."
+}

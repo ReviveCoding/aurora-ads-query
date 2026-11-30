@@ -1,0 +1,12 @@
+* text=auto
+*.py text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+scripts/g4-python text eol=lf
+archives/** -text
+baseline/** -text
+load-routing/** -text
+references/** -text
+evidence/** -text
+variants/** -text
+tests/fixtures/** -text

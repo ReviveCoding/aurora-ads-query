@@ -1,0 +1,8 @@
+scenario,co_primary,wrong_pass,completion_pass,joint_pass,lower_loss_than_first,lower_loss_than_fixed_low
+normal_uniform,True,True,False,False,True,False
+congested_selective,True,True,False,False,True,True
+normal_selective,False,True,False,False,True,True
+congested_uniform,False,True,False,False,True,False
+common_outage,False,True,False,False,True,False
+switching,False,True,False,False,True,True
+selective_archive25,False,True,False,False,True,True

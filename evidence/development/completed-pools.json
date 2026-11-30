@@ -1,0 +1,58 @@
+[
+  {
+    "pool": "pool-00-000",
+    "seed": 1100000000,
+    "n": 24000,
+    "sample_requests": 3525,
+    "action_labels": 17085,
+    "neighbor_loss": {
+      "decreased": 150,
+      "equal": 16727,
+      "increased": 208
+    },
+    "labels_sha256": "bcf6a842ffd387968c5529d7928cebf3f9c8fce810f0f6bf82672876d1806858",
+    "receipt_sha256": "da91f1b08d5c3eb253b5a450a42a890aaf1c8c2839a6fa657098e4410080f5c1"
+  },
+  {
+    "pool": "pool-00-001",
+    "seed": 1100000001,
+    "n": 24000,
+    "sample_requests": 3574,
+    "action_labels": 17304,
+    "neighbor_loss": {
+      "decreased": 231,
+      "equal": 16844,
+      "increased": 229
+    },
+    "labels_sha256": "afd81b432d07bce0c5d78326ce3434f3038cae9877088d7f10aafd7f98a5f296",
+    "receipt_sha256": "cc748beb89e42c4a9f0e795ef39b853edacdfa86a1dad64cac26fcda2bb828f4"
+  },
+  {
+    "pool": "pool-00-002",
+    "seed": 1100000002,
+    "n": 24000,
+    "sample_requests": 3528,
+    "action_labels": 17071,
+    "neighbor_loss": {
+      "decreased": 243,
+      "equal": 16604,
+      "increased": 224
+    },
+    "labels_sha256": "3ea5fc5fa1d46bd2d82823b05b9b799e1c12e9a45535675165bf2b3564341240",
+    "receipt_sha256": "44fa83204104544c1e3ec72197700261d144d09128c451d5e79644125bf9c36d"
+  },
+  {
+    "pool": "pool-00-003",
+    "seed": 1100000003,
+    "n": 24000,
+    "sample_requests": 3573,
+    "action_labels": 17301,
+    "neighbor_loss": {
+      "decreased": 245,
+      "equal": 16905,
+      "increased": 151
+    },
+    "labels_sha256": "e7dcd364cd2997bb27f9b5010ab876827a574c17150d3ecd2bb45662b277ef22",
+    "receipt_sha256": "8a6e3be7eb69166d6e729ce2b11c57865eb817a7cc427eb0d71cbbb643b2de25"
+  }
+]

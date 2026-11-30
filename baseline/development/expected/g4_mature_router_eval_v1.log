@@ -1,0 +1,27 @@
+ref 406622 1869 learn 416321 target 415351.10000000003
+static mean feasible interval h80 0 0.324 8161 819
+static mean feasible interval h915 0 0.688 3450 331
+static mean feasible interval selective 0.4273 1 3474 1643
+h80 low U/W/n_queried 415800 1618 1411 W-U gates pp 95 [-0.027889, -0.035349, -0.020429] [0.049878, 0.039444, 0.060311] avg loss 0.686687 frac matches given 1.0
+h80 high U/W/n_queried 414045 1131 6172 W-U gates pp 95 [-0.082, -0.089794, -0.074206] [-0.145122, -0.153828, -0.136417] avg loss 0.69034 frac matches given 0.0
+h80 given_regime U/W/n_queried 415800 1618 1411 W-U gates pp 95 [-0.027889, -0.035349, -0.020429] [0.049878, 0.039444, 0.060311] avg loss 0.686687 frac matches given 1.0
+h80 receipt_only U/W/n_queried 415598 1558 1962 W-U gates pp 95 [-0.034556, -0.041583, -0.027528] [0.027433, 0.013389, 0.041478] avg loss 0.687029 frac matches given 0.8077
+h80 negative_receipt_25pct U/W/n_queried 415618 1564 1905 W-U gates pp 95 [-0.033889, -0.041008, -0.026769] [0.029656, 0.017082, 0.042229] avg loss 0.686996 frac matches given 0.8179
+h915 low U/W/n_queried 416002 1209 594 W-U gates pp 95 [-0.073333, -0.080111, -0.066556] [0.072322, 0.062374, 0.082271] avg loss 0.677102 frac matches given 1.0
+h915 high U/W/n_queried 415257 1023 2599 W-U gates pp 95 [-0.094, -0.101157, -0.086843] [-0.010456, -0.018784, -0.002127] avg loss 0.679061 frac matches given 0.0
+h915 given_regime U/W/n_queried 416002 1209 594 W-U gates pp 95 [-0.073333, -0.080111, -0.066556] [0.072322, 0.062374, 0.082271] avg loss 0.677102 frac matches given 1.0
+h915 receipt_only U/W/n_queried 415814 1160 1109 W-U gates pp 95 [-0.078778, -0.084729, -0.072826] [0.051433, 0.038059, 0.064807] avg loss 0.677558 frac matches given 0.5675
+selective low U/W/n_queried 416072 2300 579 W-U gates pp 95 [0.047889, 0.03953, 0.056248] [0.0801, 0.071398, 0.088802] avg loss 0.698051 frac matches given 0.0
+selective high U/W/n_queried 415616 1314 2644 W-U gates pp 95 [-0.061667, -0.069106, -0.054227] [0.029433, 0.022241, 0.036625] avg loss 0.682105 frac matches given 1.0
+selective given_regime U/W/n_queried 415616 1314 2644 W-U gates pp 95 [-0.061667, -0.069106, -0.054227] [0.029433, 0.022241, 0.036625] avg loss 0.682105 frac matches given 1.0
+selective receipt_only U/W/n_queried 415713 1506 2232 W-U gates pp 95 [-0.040333, -0.051497, -0.029169] [0.040211, 0.03302, 0.047402] avg loss 0.685152 frac matches given 0.5823
+selective negative_receipt_25pct U/W/n_queried 415873 1847 1493 W-U gates pp 95 [-0.002444, -0.014757, 0.009868] [0.057989, 0.047691, 0.068287] avg loss 0.690642 frac matches given 0.1269
+switch37500 low U/W/n_queried 416042 1748 586 W-U gates pp 95 [-0.013444, -0.02409, -0.002799] [0.076767, 0.067438, 0.086095] avg loss 0.687418 frac matches given 0.4945
+switch37500 high U/W/n_queried 415417 1162 2654 W-U gates pp 95 [-0.078556, -0.086899, -0.070212] [0.007322, -0.001168, 0.015813] avg loss 0.680599 frac matches given 0.5055
+switch37500 given_regime U/W/n_queried 415809 1256 1636 W-U gates pp 95 [-0.068111, -0.07582, -0.060402] [0.050878, 0.043702, 0.058053] avg loss 0.679504 frac matches given 1.0
+switch37500 receipt_only U/W/n_queried 415714 1444 1655 W-U gates pp 95 [-0.047222, -0.062323, -0.032122] [0.040322, 0.024615, 0.056029] avg loss 0.683904 frac matches given 0.3169
+switch37500 negative_receipt_25pct U/W/n_queried 415862 1590 1159 W-U gates pp 95 [-0.031, -0.041395, -0.020605] [0.056767, 0.045225, 0.068309] avg loss 0.685661 frac matches given 0.2641
+switch5000 low U/W/n_queried 416036 1770 565 W-U gates pp 95 [-0.011, -0.019745, -0.002255] [0.0761, 0.066952, 0.085248] avg loss 0.687887 frac matches given 0.4967
+switch5000 high U/W/n_queried 415439 1185 2613 W-U gates pp 95 [-0.076, -0.084198, -0.067802] [0.009767, 0.001676, 0.017858] avg loss 0.680895 frac matches given 0.5033
+switch5000 given_regime U/W/n_queried 415811 1277 1593 W-U gates pp 95 [-0.065778, -0.073113, -0.058443] [0.0511, 0.041408, 0.060792] avg loss 0.679893 frac matches given 1.0
+switch5000 receipt_only U/W/n_queried 415695 1423 1764 W-U gates pp 95 [-0.049556, -0.06339, -0.035721] [0.038211, 0.023596, 0.052827] avg loss 0.683647 frac matches given 0.3082

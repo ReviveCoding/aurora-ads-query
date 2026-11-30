@@ -1,0 +1,8 @@
+{
+    "tag":  "g4-local:py31214-gcc142",
+    "docker_image_id":  "sha256:a55630b8afcc8295a20c303b82f03cd31784df142d2a3adc8972a517d35758ba",
+    "archive":  "runtime/cache/g4-local-py31214-gcc142.tar",
+    "sha256":  "8d5899b029a0f11422d669e31b8edb85a9ac04e9526bf1bb3110d6fa8e8d7926",
+    "size_bytes":  233419776,
+    "reload_matched":  true
+}

@@ -1,0 +1,8 @@
+scenario,primary,wrong_pass,completion_pass,joint_pass
+normal_uniform,True,True,False,False
+congested_selective,True,True,True,True
+normal_selective,False,False,True,False
+congested_uniform,False,True,True,True
+common_outage,False,True,True,True
+alternating_load_uniform,False,True,True,True
+alternating_load_selective,False,False,True,False

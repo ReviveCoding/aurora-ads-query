@@ -1,0 +1,72 @@
+{
+  "project_id": "G4",
+  "project_name": "AURORA-Ads-Query",
+  "datasets": [
+    {
+      "path": "load-routing/results",
+      "kind": "frozen_synthetic_routing_evidence",
+      "manifest": "load-routing/MANIFEST.sha256"
+    },
+    {
+      "path": "references/G4_Shared_Queue_Confirmation/output/natural_confirm_pools.csv",
+      "kind": "frozen_synthetic_confirmation_evidence",
+      "manifest": "references/G4_Shared_Queue_Confirmation/MANIFEST.sha256"
+    },
+    {
+      "path": "references/G4_Shared_Queue_Confirmation/ledger/empty_inputs",
+      "kind": "operational_header_only_inputs",
+      "decisions": 0,
+      "receipt": "references/G4_Shared_Queue_Confirmation/output/operational/counts.json"
+    }
+  ],
+  "models": [
+    {
+      "path": "references/G4_Shared_Queue_Confirmation/vendor/reference/learned_model.json",
+      "kind": "historical_fitted_reference_model",
+      "sha256": "388f907e16c51a817651d1cbba86e29862f4c2a77dad79e5d6595488fbabd5ba",
+      "provenance": "references/G4_Shared_Queue_Confirmation/vendor/protocol.json",
+      "validation": "local_digest_matches_frozen_reference_sha256; not retrained"
+    }
+  ],
+  "sealed_evaluation": [],
+  "restricted_assets": [],
+  "scope_note": "Historical synthetic evidence is not operational data. Empty operational inputs do not establish prevalence or coverage. Integrated integer reservations appear under future_allocations. These historical datasets supply no new validation.",
+  "frozen_manifests": [
+    {
+      "path": "baseline/MANIFEST.sha256",
+      "sha256": "ee5a316e3700aeacb326b244d73a905cbd05c9b33b707596ad5e2fd3bf422d17"
+    },
+    {
+      "path": "load-routing/MANIFEST.sha256",
+      "sha256": "aa023daac9b84af3561d21114ae9b5ef8732c25d50dddd792f837c5a844b2615"
+    },
+    {
+      "path": "references/G4_Shared_Queue_Confirmation/MANIFEST.sha256",
+      "sha256": "1d53c5db99e3741bfff8036056c0ccf7387bb657fe64381db056fd6994c09014"
+    }
+  ],
+  "protocols": [
+    "load-routing/protocol.json",
+    "references/G4_Shared_Queue_Confirmation/protocol.json",
+    "references/G4_Shared_Queue_Confirmation/evidence/successor_protocol.json",
+    "references/G4_Shared_Queue_Confirmation/vendor/protocol.json",
+    "references/G4_Shared_Queue_Confirmation/vendor/reference/protocol.json"
+  ],
+  "historical_receipts": [
+    "baseline/validation/replay_receipt.json",
+    "load-routing/reference/fresh_baseline_replay.json",
+    "references/G4_Shared_Queue_Confirmation/evidence/verification.json",
+    "verification/local-replay.json",
+    "verification/local-runtime.json",
+    "verification/native-rounding.json"
+  ],
+  "future_allocations": {
+    "development": 1100000000,
+    "candidate_comparison": 1140000000,
+    "calibration": 1110000000,
+    "policy_selection": 1120000000,
+    "final_confirmation": 1130000000
+  },
+  "future_allocation_note": "Integrated v1 integer reservations only. Pool counts and named streams are registered in experiments/integrated/design.py. The separate F08 family remains in experiments/cancel_queue/protocol.json. See experiments/integrated/design.py.",
+  "packaging": "Versioned source, synthetic inputs and historical numerical results. Archive digests identify the distributed editions."
+}

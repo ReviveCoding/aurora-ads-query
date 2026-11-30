@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+python="$root/.venv/bin/python"
+if [ ! -x "$python" ]; then
+    echo "Missing $python. From the G4 root: python3.12 -m venv .venv && uv pip install --python .venv/bin/python -r runtime/requirements.txt" >&2
+    exit 1
+fi
+unset PYTHONPATH PYTHONHOME
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+"$python" -B "$root/experiments/integrated/runtime.py"
+exec "$python" -B "$@"

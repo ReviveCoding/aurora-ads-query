@@ -1,0 +1,7 @@
+scenario,endpoint,pool_sd,planning_difference,unbounded_pools,wrong_discordance,wrong_design_effect
+normal_uniform,wrong_pp,0.040739688538601056,0.035,11,0.0024010416666666668,1.6593093153902674
+normal_uniform,completion_pp,0.0479621764557278,0.05,8,,
+normal_uniform,loss_vs_first,0.0076397291951957255,0.006,13,,
+congested_selective,wrong_pp,0.033053294157006946,0.035,8,0.0056692708333333335,0.46322584230311564
+congested_selective,completion_pp,0.15821922057468005,0.05,79,,
+congested_selective,loss_vs_first,0.015148815355223872,0.006,51,,

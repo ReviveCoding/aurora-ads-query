@@ -1,0 +1,7 @@
+{
+  "status": "Post-primary structural follow-up hypothesis, frozen before generating new seeds. Separate from original confirmation.",
+  "rationale": "Finite versus unlimited paired replay localized missing-information congestion on ordinary and repeat traffic. Under the original model ordinary-tier single-missing priors are below the terminal execution threshold. Change the order and selection of information actions for ordinary traffic while retaining verified-only execution for that tier.",
+  "candidate": "Only ordinary tier uses the frozen learned two-step policy from the parent. Override a proposed ordinary execution to defer unless budget AND approval are both confirmed positive. No additional hedge for this tier. Repeat-tier adaptive policy and provider are identical to primary confirmation. No model fitting or mutable queue-state oracle.",
+  "scenarios": [0,1,4], "seed_base": 117750000, "pools": 79, "size": 24000,
+  "gates": "Same zero-tolerance wrong and useful margins as main study in both co-primary conditions. Compare net modeled cost to first_receipt, original adaptive, learned_2. Common outage descriptive. Treat as separate fresh-sample follow-up; do not replace the original primary result."
+}

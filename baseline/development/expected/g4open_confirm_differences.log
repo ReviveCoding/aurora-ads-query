@@ -1,0 +1,6 @@
+fresh seeds 354296165 885984828
+h80 completed paired count equivalent 95 [116.  40. 192.] gains 777 losses 661
+h80 errors paired count equivalent 95 [-487. -531. -445.] gains 0 losses 487
+fast 415536 1774 avg 0.686683288888889 vs fast {'U': 415652, 'W': 1649, 'dU': 116, 'dW': -125, 'loss': np.float64(0.6896756), 'lossD95': [0.0029923, 0.0017817, 0.004197], 'Wref95_pp': [-0.03111, -0.04167, -0.02089], 'U90_95_pp': [0.04753, 0.03465, 0.06042], 'extra_paid_cost': np.float64(5639.04), 'both': True}
+selective completed paired count equivalent 95 [ 56. -22. 132.] gains 777 losses 721
+selective errors paired count equivalent 95 [-1541. -1618. -1465.] gains 0 losses 1541

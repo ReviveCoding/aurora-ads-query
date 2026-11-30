@@ -1,0 +1,224 @@
+--- a/experiments/integrated/branches.py
++++ b/experiments/integrated/branches.py
+@@ -60,7 +60,7 @@
+                 whole_delta=(round(100*row["whole_delta"])+shift)/100)
+ 
+ 
+-def label_branches(worlds,env,phase,baseline,key,streams,sample_seed):
++def label_branches(worlds,env,phase,baseline,key,streams,sample_seed,checkpoint=None):
+     keys=targets(baseline.traces,sample_seed)
+     chosen={row["id"]:row["chosen"] for row in baseline.traces
+             if keys.get(row["id"],(None,None))[0]==row["step"]}
+@@ -68,6 +68,13 @@
+     while (ctx:=sim.next()) is not None:
+         s=ctx["s"]
+         if keys.get(s.request,(None,None))[0]==s.step:
++            state = s.record()
++            saved = checkpoint.lookup(state, s.actions) if checkpoint is not None else None
++            if saved is not None:
++                yield from saved
++                sim.apply(ctx)
++                continue
++            group = []
+             inclusion=keys[s.request][1]
+             reference=baseline.requests[s.request]
+             share=all(action in s.actions for action in TERMINAL)
+@@ -83,7 +90,9 @@
+                                     feasible=reference["F"],U=reference["U"],W=reference["W"],B=reference["B"],A=reference["A"],
+                                     target_counts=counts,neighbor_counts=counts.copy(),direct_delta=0.,neighbor_delta=0.,whole_delta=0.)
+                     if anchor is not None:
+-                        yield terminal_label(anchor,action,reference)
++                        row = terminal_label(anchor,action,reference)
++                        group.append(row)
++                        yield row
+                         continue
+                 alt=sim.clone()
+                 alt.apply(ctx,forced=action)
+@@ -118,7 +127,10 @@
+                            direct_delta=direct/100,neighbor_delta=neighbor/100,whole_delta=whole/100)
+                 if share and action in TERMINAL:
+                     anchor=row
++                group.append(row)
+                 yield row
++            if checkpoint is not None:
++                checkpoint.save(state, s.actions, group)
+         sim.apply(ctx)
+ 
+ 
+--- a/experiments/integrated/workflow.py
++++ b/experiments/integrated/workflow.py
+@@ -7,7 +7,7 @@
+ import subprocess
+ import tempfile
+ 
+-from . import analysis, branches, native, storage
++from . import analysis, branches, label_checkpoint, native, storage
+ from .audits import audit_flow, bounds, fixed_list, index_fixed_schedule, natural_pairs, realized_allocation, sampling_summary
+ from .contracts import ACTIONS
+ from .design import (ARRIVAL_REFERENCES, CANDIDATE_STAGES, CONTROLS, ENVIRONMENTS, MATCHED, N,
+@@ -291,9 +291,11 @@
+         if stage=="calibrate":
+             calibration_rows.extend(branches.observed_calibration(sim,key))
+     if stage=="develop":
+-        labels=list(branches.label_branches(worlds,env,phase,baseline,key,streams,seed(split,scenario,pool,"sample")))
+-        lines(out/"labels.jsonl",labels)
+-        put(out/"opportunities.json",branches.opportunities(baseline.traces,baseline.requests,labels))
++        label_path = out/"labels.jsonl"
++        with label_checkpoint.open_groups(out, key) as checkpoint:
++            rows = branches.label_branches(worlds,env,phase,baseline,key,streams,seed(split,scenario,pool,"sample"),checkpoint)
++            lines(label_path, rows)
++        put(out/"opportunities.json",branches.opportunities(baseline.traces,baseline.requests,read_lines(label_path)))
+     if stage=="calibrate":
+         lines(out/"labels.jsonl",calibration_rows)
+     if stage=="audit":
+--- /dev/null
++++ b/experiments/integrated/label_checkpoint.py
+@@ -0,0 +1,79 @@
++"""Persist complete development request groups outside immutable pool attempts."""
++import hashlib
++import json
++from contextlib import contextmanager, closing
++from pathlib import Path
++import sqlite3
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
++
++
++def signature(data):
++    return hashlib.sha256(data.encode()).hexdigest()
++
++
++def verify_rows(rows, state, actions):
++    if (not isinstance(rows, list) or [row["action"] for row in rows] != list(actions)
++            or len(set(actions)) != len(actions)):
++        raise ValueError("Incomplete or reordered development request group")
++    expected = canonical(state)
++    if any(row.get("request") != state["request"] or canonical(row["state"]) != expected for row in rows):
++        raise ValueError("Checkpoint request or decision state differs")
++
++
++class Groups:
++    def __init__(self, db):
++        self.db = db
++        self.seen = set()
++        self.labels = 0
++
++    def lookup(self, state, actions):
++        key = (state["request"], state["step"])
++        if key in self.seen:
++            raise ValueError("Repeated development decision key")
++        self.seen.add(key)
++        self.labels += len(actions)
++        record = self.db.execute("select payload,sha256 from groups where request=? and step=?", key).fetchone()
++        if record is None:
++            return None
++        if signature(record[0]) != record[1]:
++            raise ValueError("Development checkpoint checksum differs")
++        rows = json.loads(record[0])
++        verify_rows(rows, state, actions)
++        return rows
++
++    def save(self, state, actions, rows):
++        verify_rows(rows, state, actions)
++        key = (state["request"], state["step"])
++        if key not in self.seen:
++            raise ValueError("Unregistered request checkpoint")
++        data = json.dumps(rows, separators=(",", ":"), allow_nan=False)
++        with self.db:
++            self.db.execute("insert into groups values (?,?,?,?,?)", (*key, len(rows), data, signature(data)))
++
++    def finish(self):
++        groups, labels = self.db.execute("select count(*),coalesce(sum(n),0) from groups").fetchone()
++        if (groups, labels) != (len(self.seen), self.labels):
++            raise ValueError("Development checkpoint coverage differs from the generated decisions")
++
++
++@contextmanager
++def open_groups(attempt, world_key):
++    pool = Path(attempt).parent
++    identity = json.loads((pool/"identity.json").read_text())
++    if identity.get("stage") != "develop" or any(identity.get(k)!=world_key[k] for k in ("split","scenario","pool","seed","n")):
++        raise ValueError("Checkpoint identity differs from the development pool")
++    expected = canonical({"schema": 1, "identity": identity, "world": world_key})
++    with closing(sqlite3.connect(pool/"label-progress.sqlite3", timeout=10)) as db:
++        db.execute("pragma synchronous=full")
++        with db:
++            db.execute("create table if not exists metadata (id integer primary key check(id=1), identity text not null)")
++            db.execute("create table if not exists groups (request integer not null, step integer not null, n integer not null check(n>0), payload text not null, sha256 text not null, primary key(request,step))")
++            db.execute("insert or ignore into metadata values(1,?)", (expected,))
++            if db.execute("select identity from metadata where id=1").fetchone() != (expected,):
++                raise ValueError("Development checkpoint source, input, or seed differs")
++        groups = Groups(db)
++        yield groups
++        groups.finish()
+--- /dev/null
++++ b/tests/test_label_checkpoint.py
+@@ -0,0 +1,66 @@
++import json
++from pathlib import Path
++import sqlite3
++import tempfile
++import unittest
++from unittest.mock import patch
++from experiments.integrated import branches, design, engine, label_checkpoint as cp
++
++
++class LabelCheckpointTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.pool = Path(self.tmp.name)
++        self.out = self.pool/"attempt-one"
++        self.out.mkdir()
++        self.key = dict(split="development",scenario=0,pool=0,seed=11,n=16,world="fixed")
++        self.identity = dict(self.key,stage="develop",context="test-source")
++        (self.pool/"identity.json").write_text(json.dumps(self.identity))
++        self.worlds = [engine.World(i//3,1,i%2,1,5,4,(i%2,1),False,.9,.1,.4,.3,
++                                    ((True,1,.5),)*6) for i in range(16)]
++        self.env = design.ENVIRONMENTS[0]
++        self.sim = engine.Simulation(self.worlds,self.env,0,engine.Arm(),streams=(3,4)).finish()
++        self.selected = branches.targets(self.sim.traces,1,rate=1.)
++        self.addCleanup(patch.stopall)
++        patch.object(branches,"targets",return_value=self.selected).start()
++
++    def rows(self, store=None):
++        return branches.label_branches(self.worlds,self.env,0,self.sim,self.key,(3,4),1,store)
++
++    def output(self, store=None):
++        return "".join(json.dumps(row,separators=(",",":"),allow_nan=False)+"\n" for row in self.rows(store))
++
++    def test_interrupted_replay_preserves_bytes_and_skips_recovered_groups(self):
++        reference = self.output()
++        self.assertGreater(len(self.selected),2)
++        with self.assertRaises(InterruptedError):
++            with cp.open_groups(self.out,self.key) as store:
++                for row in self.rows(store):
++                    if store.db.execute("select count(*) from groups").fetchone()[0]:
++                        raise InterruptedError()
++        with cp.open_groups(self.out,self.key) as store:
++            self.assertEqual(store.db.execute("select count(*) from groups").fetchone()[0],1)
++            self.assertEqual(self.output(store),reference)
++        with cp.open_groups(self.out,self.key) as store, patch.object(engine.Simulation,"clone",side_effect=AssertionError("unexpected replay")):
++            self.assertEqual(self.output(store),reference)
++
++    def test_reject_foreign_source_and_modified_row(self):
++        with cp.open_groups(self.out,self.key) as store:
++            self.output(store)
++        (self.pool/"identity.json").write_text(json.dumps(dict(self.identity,context="different")))
++        with self.assertRaisesRegex(ValueError,"source"):
++            with cp.open_groups(self.out,self.key): pass
++        (self.pool/"identity.json").write_text(json.dumps(self.identity))
++        with sqlite3.connect(self.pool/"label-progress.sqlite3") as db:
++            db.execute("update groups set payload='[]' where rowid=(select min(rowid) from groups)")
++        with self.assertRaisesRegex(ValueError,"checksum"):
++            with cp.open_groups(self.out,self.key) as store: self.output(store)
++
++    def test_incomplete_and_unexpected_checkpoints_cannot_finish(self):
++        with cp.open_groups(self.out,self.key) as store:
++            self.output(store)
++        with self.assertRaisesRegex(ValueError,"coverage"):
++            with cp.open_groups(self.out,self.key): pass
++        with self.assertRaisesRegex(ValueError,"reordered"):
++            cp.verify_rows([{"action":"defer","state":{"request":1},"request":1}],{"request":1},["execute","defer"])

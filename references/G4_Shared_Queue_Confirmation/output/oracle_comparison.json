@@ -1,0 +1,13 @@
+{
+  "worlds": 12000,
+  "policy_paths": 72000,
+  "field_comparisons": 288000,
+  "signed_sentinels": 4,
+  "fields": [
+    "useful",
+    "wrong",
+    "paid_fees",
+    "expired_feasible"
+  ],
+  "mismatches": 0
+}

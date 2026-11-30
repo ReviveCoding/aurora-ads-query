@@ -1,0 +1,14 @@
+unchanged memory48 N pairs 131072 U/W 155565 23332 vs uniform dU [42.458, 40.512, 44.312] dW [-107.895, -110.199, -105.644] savings [2196.854, 2150.847, 2245.149] targeted 0.838 uniform U/W 150000 37474
+unchanged prospective N pairs 131072 U/W 154971 24748 vs uniform dU [37.926, 36.072, 39.749] dW [-97.092, -99.648, -94.604] savings [1975.204, 1923.706, 2027.487] targeted 0.751 uniform U/W 150000 37474
+switch128 memory48 N pairs 131072 U/W 154043 27946 vs uniform dU [27.863, 25.993, 29.686] dW [-71.098, -73.357, -68.832] savings [1446.945, 1399.29, 1494.6] targeted 0.739 uniform U/W 150391 37265
+switch128 prospective N pairs 131072 U/W 153188 30267 vs uniform dU [21.339, 19.707, 23.026] dW [-53.391, -55.718, -51.125] savings [1089.066, 1042.92, 1136.125] targeted 0.566 uniform U/W 150391 37265
+switch16 memory48 N pairs 131072 U/W 149358 39222 vs uniform dU [-5.15, -6.439, -3.891] dW [12.909, 11.688, 14.13] savings [-263.26, -289.309, -237.213] targeted 0.334 uniform U/W 150033 37530
+switch16 prospective N pairs 131072 U/W 149935 37693 vs uniform dU [-0.748, -1.129, -0.397] dW [1.244, 0.824, 1.709] savings [-26.871, -36.713, -18.127] targeted 0.028 uniform U/W 150033 37530
+switch8 memory48 N pairs 131072 U/W 150199 37622 vs uniform dU [0.984, -0.061, 2.022] dW [1.022, -0.176, 2.197] savings [-12.497, -37.263, 12.314] targeted 0.288 uniform U/W 150070 37488
+switch8 prospective N pairs 131072 U/W 149996 37589 vs uniform dU [-0.565, -1.022, -0.107] dW [0.771, 0.237, 1.312] savings [-17.258, -28.61, -5.95] targeted 0.051 uniform U/W 150070 37488
+equal memory48 N pairs 131072 U/W 189003 13249 vs uniform dU [-0.229, -1.144, 0.656] dW [0.313, -0.198, 0.839] savings [-7.004, -18.586, 4.486] targeted 0.162 uniform U/W 189033 13208
+equal prospective N pairs 131072 U/W 189011 13226 vs uniform dU [-0.168, -0.526, 0.16] dW [0.137, -0.099, 0.389] savings [-3.479, -8.926, 1.602] targeted 0.028 uniform U/W 189033 13208
+lag32 memory48 N pairs 131072 U/W 151782 33674 vs uniform dU [10.612, 8.842, 12.367] dW [-27.397, -29.755, -25.063] savings [556.824, 507.935, 606.951] targeted 0.665 uniform U/W 150391 37265
+lag32 prospective N pairs 131072 U/W 150221 37645 vs uniform dU [-1.297, -2.502, -0.099] dW [2.899, 1.236, 4.532] savings [-59.967, -94.299, -25.679] targeted 0.268 uniform U/W 150391 37265
+biased_negative_confirmation memory48 N pairs 131072 U/W 150376 37268 vs uniform dU [-0.114, -0.908, 0.71] dW [0.023, -1.183, 1.267] savings [-1.099, -26.413, 23.987] targeted 0.119 uniform U/W 150391 37265
+biased_negative_confirmation prospective N pairs 131072 U/W 150427 37131 vs uniform dU [0.275, -0.053, 0.61] dW [-1.022, -1.579, -0.511] savings [20.05, 10.071, 30.856] targeted 0.024 uniform U/W 150391 37265

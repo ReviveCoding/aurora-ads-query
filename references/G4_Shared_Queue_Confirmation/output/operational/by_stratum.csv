@@ -1,0 +1,2 @@
+busy,eligible,warning_status,paid_budget_requested,paid_status,sample_rows,weighted_rows,linked_budget,linked_approval,budget_short_observed,shortage_lower,shortage_upper,linked_only_shortage,linked_only_approval_denial
+ALL,ALL,ALL,ALL,ALL,0,0,0,0,0,,,,

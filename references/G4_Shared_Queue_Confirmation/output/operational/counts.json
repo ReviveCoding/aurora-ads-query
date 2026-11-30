@@ -1,0 +1,10 @@
+{
+  "decisions": 0,
+  "raw_receipts": 0,
+  "raw_ledger_rows": 0,
+  "full_truth_pairs": 0,
+  "unmatched_receipt_scopes": 0,
+  "unmatched_ledger_scopes": 0,
+  "warning_status_counts": {},
+  "denominator_note": "No decisions means undefined prevalence and coverage. Unknown authoritative values stay unknown."
+}

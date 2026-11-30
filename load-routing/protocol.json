@@ -1,0 +1,41 @@
+{
+  "study": "G4 exploratory comparison of a policy switch based on observed arrivals",
+  "date": "2026-11-27",
+  "status": "Specified before generating the new cohorts. The choice of component policies was informed by the earlier shared-queue study.",
+  "question": "Can a switch using only historical arrivals retain 90% of the learned policy's completion gain and avoid a higher wrong-execution rate than the simple rule in both original primary environments?",
+  "base_seed": 219700000,
+  "reference_seed": 94750000,
+  "pools": 79,
+  "requests_per_pool": 24000,
+  "workers": 8,
+  "window_minutes": 16,
+  "arrival_threshold_per_minute": 8,
+  "alternating_phase_minutes": 120,
+  "phase_seed_offset": 240000000,
+  "scenarios": [
+    "normal_uniform",
+    "congested_selective",
+    "normal_selective",
+    "congested_uniform",
+    "common_outage",
+    "alternating_load_uniform",
+    "alternating_load_selective"
+  ],
+  "primary": [
+    "normal_uniform",
+    "congested_selective"
+  ],
+  "arms": [
+    "rule",
+    "first_receipt",
+    "learned_2",
+    "fixed_low",
+    "adaptive",
+    "load_router"
+  ],
+  "gate": "Use fixed_low until 16 whole minutes have elapsed in the pool. Each request arriving at minute t gets learned_2 if the 16 whole prior minutes contained at least 128 arrivals. Use fixed_low otherwise. Hold that choice through the request. All arms use the original eight-worker FIFO. No action changes after seeing any new output.",
+  "workload": "The first five settings reproduce the reference queue generator with new seeds. In the two additional settings, Poisson rates 5.5 and 10.5 alternate every 120 minutes, starting at an offset sampled uniformly from 0 through 239 using an independent generator. Coverage is fixed at the named mechanism. Seed is base + 10000 * scenario_index + pool_index. The true arrival-rate phase is used only for simulation and diagnostics.",
+  "endpoints": "Within each pool compute error margin = 100*(W_candidate-W_rule)/N and completion margin = 100*(U_candidate-0.1*U_rule-0.9*U_learned_2)/N. Two-sided 95% paired Student t intervals across 79 independent pools. Error upper limit must be <= 0 and completion lower limit >= 0 in both named primary scenarios. Cost differences are reported separately. Other environments and phase slices are descriptive.",
+  "controls": "Match aggregate outcome and queue accounting for five native controls against pool 0 of each corresponding archived stationary condition. Verify the router's cold start, threshold equality and expiry of old observations; check all-constant routed assignments against the two native component policies.",
+  "reference_archive_sha256": "89549673b9c5a76d3641d3342d2c1d593ebd172c8fbbd9c496cd37620363e5fe"
+}

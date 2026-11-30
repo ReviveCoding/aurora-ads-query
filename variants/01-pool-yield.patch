@@ -1,0 +1,150 @@
+--- a/experiments/integrated/branches.py
++++ b/experiments/integrated/branches.py
+@@ -45,14 +45,46 @@
+     return True,sim.frozen_draw(masked,choice)[0]
+ 
+ 
++TERMINAL = ("execute", "defer")
++
++
++def terminal_label(row, action, reference):
++    # Terminal actions remove the same client and affect no queued work differently.
++    # Only this request's useful/wrong execution and loss change.
++    useful = int(action == "execute" and row["feasible"])
++    wrong = int(action == "execute" and not row["feasible"])
++    shift = 1800 * (wrong - row["W"]) - 600 * (useful - row["U"])
++    return dict(row, action=action, U=useful, W=wrong,
++                target_counts=dict(row["target_counts"], U=useful-reference["U"], W=wrong-reference["W"]),
++                direct_delta=(round(100*row["direct_delta"])+shift)/100,
++                whole_delta=(round(100*row["whole_delta"])+shift)/100)
++
++
+ def label_branches(worlds,env,phase,baseline,key,streams,sample_seed):
+     keys=targets(baseline.traces,sample_seed)
++    chosen={row["id"]:row["chosen"] for row in baseline.traces
++            if keys.get(row["id"],(None,None))[0]==row["step"]}
+     sim=Simulation(worlds,env,phase,Arm(),streams=streams)
+     while (ctx:=sim.next()) is not None:
+         s=ctx["s"]
+         if keys.get(s.request,(None,None))[0]==s.step:
+             inclusion=keys[s.request][1]
++            reference=baseline.requests[s.request]
++            share=all(action in s.actions for action in TERMINAL)
++            anchor=None
+             for action in s.actions:
++                if share and action in TERMINAL:
++                    if anchor is None and chosen[s.request] in TERMINAL:
++                        counts=dict.fromkeys(("U","W","B","A"),0)
++                        w=worlds[s.request]
++                        anchor=dict(key,request=s.request,state=s.record(),s0=ctx["marked"][0],s1=ctx["marked"][1],
++                                    action=chosen[s.request],base=ctx["base"],inclusion=inclusion,mature=reference["mature"],
++                                    timely=0,changes_next=0,shortage=1-w.bits[0],denied=1-w.bits[1],
++                                    feasible=reference["F"],U=reference["U"],W=reference["W"],B=reference["B"],A=reference["A"],
++                                    target_counts=counts,neighbor_counts=counts.copy(),direct_delta=0.,neighbor_delta=0.,whole_delta=0.)
++                    if anchor is not None:
++                        yield terminal_label(anchor,action,reference)
++                        continue
+                 alt=sim.clone()
+                 alt.apply(ctx,forced=action)
+                 issued=alt.clients[s.request].waiting if action in ("budget","approval") else None
+@@ -78,12 +110,15 @@
+                 target_delta={k:req[k]-baseline.requests[s.request][k] for k in ("U","W","B","A")}
+                 neighbor_delta={k:sum(alt.requests[i][k]-row[k] for i,row in baseline.requests.items()
+                                       if i!=s.request) for k in target_delta}
+-                yield dict(key,request=s.request,state=s.record(),s0=ctx["marked"][0],s1=ctx["marked"][1],
++                row=dict(key,request=s.request,state=s.record(),s0=ctx["marked"][0],s1=ctx["marked"][1],
+                            action=action,base=ctx["base"],inclusion=inclusion,mature=req["mature"],
+                            timely=int(timely),changes_next=None if changed is None else int(changed),shortage=1-worlds[s.request].bits[0],
+                            denied=1-worlds[s.request].bits[1],feasible=req["F"],U=req["U"],W=req["W"],B=req["B"],A=req["A"],
+                            target_counts=target_delta,neighbor_counts=neighbor_delta,
+                            direct_delta=direct/100,neighbor_delta=neighbor/100,whole_delta=whole/100)
++                if share and action in TERMINAL:
++                    anchor=row
++                yield row
+         sim.apply(ctx)
+ 
+ 
+--- a/experiments/integrated/workflow.py
++++ b/experiments/integrated/workflow.py
+@@ -522,7 +522,9 @@
+                 component=asdict(arms[nominee]) if nominee is not None else None)
+ 
+ 
+-def execute(stage,root,f08_path=None):
++def execute(stage,root,f08_path=None,max_new_pools=None):
++    if max_new_pools is not None and (stage!="develop" or max_new_pools<1):
++        raise ValueError("Pool yielding requires develop and a positive pool limit")
+     spec=STAGES[stage]
+     if any(p.is_symlink() for p in (root.absolute(),*root.absolute().parents)):
+         raise ValueError("symlink in run destination")
+@@ -548,7 +550,7 @@
+     identity=dict(stage=stage,split=spec.split,context=fingerprint(context),allocation=plan(stage)["allocation_sha256"],
+                   deps={n:sha(root/n/"receipt.json") for n in spec.deps},f08=f08)
+     path=root/stage
+-    with storage.stage_lock(path,identity):
++    with storage.stage_lock(path,identity) as progress:
+         receipt=path/"receipt.json"
+         if receipt.exists():
+             r=storage.validate(path)
+@@ -563,6 +565,7 @@
+         storage.check_retry(planned,get(path/"plan.json") if (path/"plan.json").exists() else None)
+         put(path/"plan.json",planned)
+         names=[]
++        new_pools=0
+         if spec.split:
+             with tempfile.TemporaryDirectory() as tmp:
+                 binary,matched=native.compile_native(Path(tmp))
+@@ -574,6 +577,12 @@
+                             run_matched(out,matched,scenario,pool)
+                         else:
+                             run_world(out,stage,deps,spec.split,scenario,pool,binary)
++                    if not (path/name/"receipt.json").exists():
++                        if max_new_pools is not None and new_pools>=max_new_pools:
++                            progress.update(yielded=True,completed=len(names))
++                            return dict(status="yielded",identity=identity,pools=names,
++                                        planned=len(tasks),completed=len(names))
++                        new_pools+=1
+                     outputs.append(storage.attempt(path/name,key,work))
+                     names.append(name)
+         if stage=="fit":
+--- a/experiments/integrated/storage.py
++++ b/experiments/integrated/storage.py
+@@ -111,12 +111,17 @@
+             return
+         journal=Path(tempfile.mkdtemp(prefix="stage-attempt-",dir=path))/"status.json"
+         put(journal,dict(status="running",identity=identity))
++        state={}
+         try:
+-            yield
++            yield state
++            receipt=path/"receipt.json"
++            if state.get("yielded") and not receipt.exists():
++                put(journal,dict(status="yielded",identity=identity,completed=state["completed"]))
++            else:
++                put(journal,dict(status="complete",identity=identity,receipt=sha(receipt)))
+         except BaseException as exc:
+             put(journal,dict(status="failed",identity=identity,reason=str(exc)))
+             raise
+-        put(journal,dict(status="complete",identity=identity,receipt=sha(path/"receipt.json")))
+ 
+ 
+ def attempt(parent,key,work):
+--- a/experiments/integrated/run.py
++++ b/experiments/integrated/run.py
+@@ -21,6 +21,7 @@
+     launch.add_argument("stage",choices=STAGES)
+     launch.add_argument("--root",type=Path,required=True)
+     launch.add_argument("--f08",type=Path)
++    launch.add_argument("--max-new-pools",type=int,help="Yield after this many newly completed development pools")
+     audit=parts.add_parser("aggregate",help="Verify and recompute one persisted pool and arm")
+     audit.add_argument("attempt",type=Path)
+     audit.add_argument("arm")
+@@ -72,7 +73,7 @@
+         for name in ("OPENBLAS_NUM_THREADS","OMP_NUM_THREADS","MKL_NUM_THREADS"):
+             os.environ[name]="1"
+         from experiments.integrated.workflow import execute
+-        result=execute(args.stage,args.root,args.f08)
++        result=execute(args.stage,args.root,args.f08,max_new_pools=args.max_new_pools)
+     print(json.dumps(result,sort_keys=True,allow_nan=False))
+ 
+ 

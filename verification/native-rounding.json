@@ -1,0 +1,75 @@
+{
+  "scope": "first local run, native OpenBLAS selection",
+  "checked": 22,
+  "exact": 18,
+  "differences": {
+    "approval_stress.csv": {
+      "maximum_absolute_difference": 2.7755575615628914e-17,
+      "changed_float_cells": 16,
+      "columns": [
+        "U90_lo_pp",
+        "U90margin_pp",
+        "cost_diff_rule",
+        "costdiff_rule_hi",
+        "costdiff_rule_lo"
+      ],
+      "native_sha256": "42caede688f4f4714e41776cb8e27cb4a70d75da51b1273bbe1cdee7708fd469",
+      "reference_sha256": "39cc27190bf1099dae35b6c557511d7ac46567304e2421db253b5ec0340b58bd"
+    },
+    "enriched_risk.csv": {
+      "maximum_absolute_difference": 5.551115123125783e-17,
+      "changed_float_cells": 59,
+      "columns": [
+        "lower_pp",
+        "upper_pp",
+        "weighted_delta_w_pp"
+      ],
+      "native_sha256": "3f7be5bb2d5a78d1f88fc5668c677ba54d4d1fabbd6bb7b7903210c033f31d7d",
+      "reference_sha256": "7ea801b5ca1be6486d36d84757f7002e2ff56f453f69781c17f76aa020ef0faa"
+    },
+    "policy_matrix.csv": {
+      "maximum_absolute_difference": 2.220446049250313e-16,
+      "changed_float_cells": 169,
+      "columns": [
+        "U90_hi_pp",
+        "U90_lo_pp",
+        "U90margin_pp",
+        "cost_diff_rule",
+        "costdiff_rule_hi",
+        "costdiff_rule_lo",
+        "dW_hi_pp",
+        "dW_lo_pp",
+        "dW_pp"
+      ],
+      "native_sha256": "c86f97048336b03589525c3a85f43101373d8264daf4ae74431474d28cc7a477",
+      "reference_sha256": "cdf136fdb799bb6c33672c41644287f17b1601837adcff9ac839433ef9c74fc1"
+    },
+    "signal_noise.csv": {
+      "maximum_absolute_difference": 2.7755575615628914e-17,
+      "changed_float_cells": 34,
+      "columns": [
+        "U90_hi_pp",
+        "U90_lo_pp",
+        "U90margin_pp",
+        "cost_diff_rule",
+        "costdiff_rule_hi",
+        "costdiff_rule_lo",
+        "dW_hi_pp",
+        "dW_lo_pp",
+        "dW_pp"
+      ],
+      "native_sha256": "7ff2849d4f7aaacc5fe1eb62f963c843f20e2fb0409f474db249ef1d9d105a18",
+      "reference_sha256": "4feb344312f2bb03ccadc32c18d4ea46e2247db8f815548babf72eb7bcd236b5"
+    }
+  },
+  "exploration_native_check": {
+    "filename": "g4open_profile_degraded_independent.log",
+    "reference_lines": 18,
+    "native_lines": 18,
+    "differing_line_numbers": [
+      6
+    ],
+    "reference_sha256": "bb3f79145cfaba1e25c69632aae84aae9bc7facc09b7624c5af19b592aa897c2",
+    "native_sha256": "15715891fbb4605f4cbf62a1a5be41abdcb0c0fec297d3f84079ae489a7b229f"
+  }
+}

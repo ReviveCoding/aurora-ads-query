@@ -1,0 +1,16 @@
+fresh seeds 354296165 885984828
+reference 406739 1929 learned 416167
+primary h80 0.16666666666666666 base 415536 2136 {'U': 415652, 'W': 1649, 'dU': 116, 'dW': -487, 'loss': np.float64(0.6896756), 'lossD95': [-0.004161, -0.0051551, -0.0031523], 'Wref95_pp': [-0.03111, -0.04122, -0.02111], 'U90_95_pp': [0.04753, 0.03487, 0.06052], 'extra_paid_cost': np.float64(5717.12), 'both': True}
+conditional h80 8425 853 applied quota 1441 race 16425 extended reads 4300
+reference margins simultaneous conservative h80
+wrong [-0.031111, -0.042845, -0.019377]
+useful [0.047533, 0.0331, 0.061966]
+terminal shared h80 {'U': 415785, 'W': 1940, 'dU': 249, 'dW': -196, 'loss': np.float64(0.6946089), 'lossD95': [0.0007724, 5.29e-05, 0.0014919], 'Wref95_pp': [0.00122, -0.00834, 0.01079], 'U90_95_pp': [0.06231, 0.04995, 0.07468], 'extra_paid_cost': np.float64(5717.12), 'both': False}
+paid shared h80 {'U': 414872, 'W': 1649, 'dU': -664, 'dW': -487, 'loss': np.float64(0.6948756), 'lossD95': [0.001039, -2.61e-05, 0.0021041], 'Wref95_pp': [-0.03111, -0.04137, -0.02085], 'U90_95_pp': [-0.03913, -0.05313, -0.02513], 'extra_paid_cost': np.float64(5717.12), 'both': False}
+primary selective 0.75 base 415435 2922 {'U': 415491, 'W': 1381, 'dU': 56, 'dW': -1541, 'loss': np.float64(0.6856492), 'lossD95': [-0.0244068, -0.0260279, -0.0228308], 'Wref95_pp': [-0.06089, -0.07033, -0.05111], 'U90_95_pp': [0.02964, 0.01693, 0.04287], 'extra_paid_cost': np.float64(6107.84), 'both': True}
+conditional selective 3599 1721 applied quota 2662 race 16425 extended reads 4300
+reference margins simultaneous conservative selective
+wrong [-0.060889, -0.071783, -0.049994]
+useful [0.029644, 0.014894, 0.044394]
+terminal shared selective {'U': 415660, 'W': 1594, 'dU': 225, 'dW': -1328, 'loss': np.float64(0.6887825), 'lossD95': [-0.0212735, -0.0227559, -0.0197911], 'Wref95_pp': [-0.03722, -0.0462, -0.02824], 'U90_95_pp': [0.04842, 0.03584, 0.061], 'extra_paid_cost': np.float64(6107.84), 'both': True}
+paid shared selective {'U': 414645, 'W': 1381, 'dU': -790, 'dW': -1541, 'loss': np.float64(0.6912892), 'lossD95': [-0.0187668, -0.0204142, -0.0171195], 'Wref95_pp': [-0.06089, -0.07041, -0.05136], 'U90_95_pp': [-0.06436, -0.07871, -0.05], 'extra_paid_cost': np.float64(6107.84), 'both': False}

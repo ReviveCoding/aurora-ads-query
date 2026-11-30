@@ -1,0 +1,62 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux research checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install the registered numerical environment
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r runtime/requirements.txt
+      - name: Verify archives, inputs and runtime
+        run: |
+          scripts/g4-python scripts/verify_release.py check
+          scripts/g4-python experiments/integrated/run.py preflight
+      - name: Check stage allocations and compile C++ adapters
+        run: |
+          scripts/g4-python experiments/integrated/run.py plan all > "$RUNNER_TEMP/plan-one.json"
+          scripts/g4-python experiments/integrated/run.py plan all > "$RUNNER_TEMP/plan-two.json"
+          cmp "$RUNNER_TEMP/plan-one.json" "$RUNNER_TEMP/plan-two.json"
+          scripts/g4-python experiments/integrated/run.py compile
+      - name: Test decision, queue and ledger contracts
+        run: |
+          scripts/g4-python -m unittest discover -s tests
+          scripts/g4-python -m unittest discover -s references/G4_Shared_Queue_Confirmation/tests
+      - name: Recalculate published tables
+        run: scripts/g4-python -m verification.review_release_tables
+      - name: Apply and test optional development variants
+        run: |
+          for change in variants/*.patch; do git apply "$change"; done
+          scripts/g4-python -m unittest discover -s tests -p 'test_label_checkpoint.py'
+          scripts/g4-python -m unittest discover -s tests -p 'test_branch_economics.py'
+          scripts/g4-python -m unittest discover -s tests -p 'test_integrated_fixed.py'
+
+  windows:
+    name: Windows launcher
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check launcher and image identity transitions
+        shell: pwsh
+        run: python -m unittest discover -s tests -p test_runtime_launcher.py

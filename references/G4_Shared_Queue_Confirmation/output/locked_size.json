@@ -1,0 +1,11 @@
+{
+  "pools_per_scenario": 79,
+  "unbounded_max": 79,
+  "pilot_excluded": true,
+  "bounded_above": false,
+  "criteria": {
+    "wrong_pp": 0.035,
+    "completion_pp": 0.05,
+    "loss_vs_first": 0.006
+  }
+}

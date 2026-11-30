@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-26 (America/New_York)",
+  "scope": "Accessible AURORA-Ads project artefacts on its authorized source host. Only aggregated counts exported. Raw campaigns, case identifiers and SQLite files excluded. No campaign action, host approval, or spend issued. Old and new trace versions are not pooled for statistical inference.",
+  "teacher_releases": [
+    {
+      "trajectories": 256,
+      "sha256": "ce709e26974dbb880f0b808b6a72409a4de5cfe5889b71d3b41787c50ad91626",
+      "mock_responses": 309
+    },
+    {
+      "trajectories": 256,
+      "sha256": "34d78ccc3b3eb78499d3d8ac58a8e6ffb3f6d4017f3eebc1a2b91d3818ac92f1",
+      "mock_responses": 375
+    }
+  ],
+  "current_trace_field_counts": {
+    "request_id": 0,
+    "tenant": 277,
+    "campaign": 561,
+    "snapshot_version": 531,
+    "available_at": 0,
+    "event_at": 0,
+    "effective_at": 0,
+    "eligibility": 0,
+    "decision_at": 0,
+    "denial_at": 0,
+    "budget_at_decision": 0,
+    "ledger_label": 0,
+    "approval_ledger": 0,
+    "warning_at": 0
+  },
+  "inventory": [
+    {
+      "area": "runs",
+      "filenames_screened": 30790,
+      "candidate_name_matches": 2
+    },
+    {
+      "area": "data",
+      "filenames_screened": 20,
+      "candidate_name_matches": 0
+    },
+    {
+      "area": "exports",
+      "filenames_screened": 0,
+      "candidate_name_matches": 0
+    },
+    {
+      "area": "state",
+      "filenames_screened": 1496,
+      "candidate_name_matches": 29
+    },
+    {
+      "area": "reports",
+      "filenames_screened": 19994,
+      "candidate_name_matches": 49
+    }
+  ],
+  "all_project_state": {
+    "sqlite_files": 1296,
+    "failed_reads": 0,
+    "schema_variants": 1,
+    "counts": {
+      "campaign_dbs": 1296,
+      "approval": 294,
+      "public_observation": 114,
+      "audit": 3964,
+      "prepared": 396,
+      "committed": 286
+    },
+    "databases_with_rows": {
+      "approval": 261,
+      "public_observation": 114,
+      "audit": 1296,
+      "prepared": 323,
+      "committed": 259
+    },
+    "audit_events": {
+      "create_campaign": 2599,
+      "prepare": 396,
+      "host_mock_authorization": 294,
+      "commit_mock": 286,
+      "settle": 275,
+      "publish_public_observation": 114
+    },
+    "denial_like_events": 0,
+    "warning_like_events": 0,
+    "public_payload_fields": {
+      "available_budget_units": 114,
+      "campaign": 114,
+      "horizon_days": 114,
+      "initial_budget_units": 114,
+      "interval": 114,
+      "last_auction_losses": 114,
+      "last_context_mean": 114,
+      "last_spend_units": 114,
+      "last_supply": 114,
+      "last_wins": 114,
+      "matured_cohort_count": 114,
+      "matured_exposure_count": 114,
+      "matured_exposure_value": 114,
+      "observed_clicks": 114,
+      "pending_age_counts": 114,
+      "pending_exposures": 114,
+      "received_value": 114,
+      "spent_units": 114
+    },
+    "denial_event_fields": {}
+  },
+  "revocation_named_subset": {
+    "databases": 23,
+    "table_totals": {
+      "approval": 0,
+      "audit": 63,
+      "campaign": 46,
+      "committed": 0,
+      "prepared": 17,
+      "public_observation": 0
+    },
+    "with_approval": 0,
+    "with_observations": 0,
+    "schema_variants": 1,
+    "audit_event_kinds": {
+      "create_campaign": 46,
+      "prepare": 17
+    },
+    "audit_field_counts": {
+      "budget_units": 46,
+      "campaign": 46,
+      "event": 63,
+      "tenant": 46,
+      "id": 17,
+      "payload_hash": 17
+    },
+    "public_observation_schema_counts": {}
+  },
+  "asof_snapshot_check": {
+    "published_observations": 114,
+    "availability_before_expiry": 114,
+    "matching_tenant_campaign": 114,
+    "matching_final_version": 110,
+    "same_number_as_final_remaining": 110
+  },
+  "qualified_operational_pairs": 0,
+  "disposition": "All persisted authorization events in the examined campaign databases are positive host_mock_authorization events. No request-specific negative/alert evidence in their audit events. Matching budget snapshots and final version/amount are same-system mock consistency, not independent label or production observations. Coverage, confusion and fees of an actual provider are unmeasured.",
+  "source_code": "https://github.com/ReviveCoding/AURORA-Ads/blob/e5abfc2f4c3ebdec27ded581edeaed29ae8d8697/src/aurora/tools.py#L91-L110"
+}

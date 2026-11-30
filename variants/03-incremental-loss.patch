@@ -1,0 +1,372 @@
+--- a/experiments/integrated/branches.py
++++ b/experiments/integrated/branches.py
+@@ -3,7 +3,6 @@
+ from dataclasses import replace
+ from .engine import Simulation, Arm, draw
+ from .policy import frozen
+-from .analysis import decomposition
+ 
+ 
+ def targets(traces, sample_seed, rate=.02):
+@@ -46,6 +45,16 @@
+ 
+ 
+ TERMINAL = ("execute", "defer")
++
++def outcome_deltas(baseline, branch, request):
++    if baseline.economics["terminated"]!=branch.economics["terminated"]:
++        raise ValueError("unpaired branch population")
++    before,after=baseline.requests[request],branch.requests[request]
++    direct=after["loss"]-before["loss"]
++    whole=branch.economics["loss"]-baseline.economics["loss"]
++    target={k:after[k]-before[k] for k in ("U","W","B","A")}
++    neighbor={k:branch.economics[k]-baseline.economics[k]-target[k] for k in target}
++    return direct,whole-direct,whole,target,neighbor
+ 
+ 
+ def terminal_label(row, action, reference):
+@@ -94,7 +103,7 @@
+                         group.append(row)
+                         yield row
+                         continue
+-                alt=sim.clone()
++                alt=sim.clone(label_target=s.request)
+                 alt.apply(ctx,forced=action)
+                 issued=alt.clients[s.request].waiting if action in ("budget","approval") else None
+                 timely=changed=False
+@@ -108,17 +117,14 @@
+                             changed=None if masked is None else masked!=next_ctx["base"]
+                         pending_label=not seen and action in ("budget","approval")
+                     alt.apply(next_ctx)
+-                alt.finish()
++                alt.finish_labels()
+                 if issued is not None:
+                     job=alt.queue.jobs[issued]
+                     w=worlds[s.request]
+                     timely=(job["finish"] is not None and job["success"] and
+                             job["finish"]<=w.arrival+4 and job["finish"]<w.arrival+w.expiry)
+                 req=alt.requests[s.request]
+-                direct,neighbor,whole=decomposition(baseline.requests,alt.requests,s.request)
+-                target_delta={k:req[k]-baseline.requests[s.request][k] for k in ("U","W","B","A")}
+-                neighbor_delta={k:sum(alt.requests[i][k]-row[k] for i,row in baseline.requests.items()
+-                                      if i!=s.request) for k in target_delta}
++                direct,neighbor,whole,target_delta,neighbor_delta=outcome_deltas(baseline,alt,s.request)
+                 row=dict(key,request=s.request,state=s.record(),s0=ctx["marked"][0],s1=ctx["marked"][1],
+                            action=action,base=ctx["base"],inclusion=inclusion,mature=req["mature"],
+                            timely=int(timely),changes_next=None if changed is None else int(changed),shortage=1-worlds[s.request].bits[0],
+--- a/experiments/integrated/label_checkpoint.py
++++ b/experiments/integrated/label_checkpoint.py
+@@ -35,13 +35,15 @@
+             raise ValueError("Repeated development decision key")
+         self.seen.add(key)
+         self.labels += len(actions)
+-        record = self.db.execute("select payload,sha256 from groups where request=? and step=?", key).fetchone()
++        record = self.db.execute("select payload,sha256,n from groups where request=? and step=?", key).fetchone()
+         if record is None:
+             return None
+         if signature(record[0]) != record[1]:
+             raise ValueError("Development checkpoint checksum differs")
+         rows = json.loads(record[0])
+         verify_rows(rows, state, actions)
++        if record[2] != len(rows):
++            raise ValueError("Development checkpoint row count differs from the recovered actions")
+         return rows
+ 
+     def save(self, state, actions, rows):
+--- a/experiments/integrated/engine.py
++++ b/experiments/integrated/engine.py
+@@ -147,20 +147,35 @@
+         self.requests={}
+         self.audit_rows=[]
+         self.pair_times=[]
+-        self.totals=[0,0,0,0,0]
++        self.economics=dict(terminated=0, U=0, W=0, B=0, A=0, loss=0)
++        self.label_target=None
+         self.fixed_opportunities=[]
+         self.fixed_schedule=fixed_schedule or {}
+         self.log_decisions=True
+ 
+-    def clone(self):
++    def clone(self, label_target=None):
+         shared=[self.worlds,self.env,self.model,self.arm]
+         memo={id(x):x for x in shared}
+         # Finalized prefix logs have no influence on the counterfactual suffix.
+         for log in (self.traces,self.audit_rows,self.fixed_opportunities,self.pair_times):
+             memo[id(log)]=[]
+         memo[id(self.clients)]={i:deepcopy(self.clients[i]) for i in self.active}
++        if label_target is not None:
++            if label_target not in self.active or self.clients[label_target].done:
++                raise ValueError("label target is outside the active decisions")
++            # Prior outcomes are already in the counters. Only pending/running jobs
++            # or jobs referenced by active clients can be changed by a suffix.
++            memo[id(self.requests)]={}
++            jobs=self.queue.jobs.copy()
++            mutable={j["job"] for j in self.queue.pending}
++            mutable.update(j["job"] for j in self.queue.running if j is not None)
++            mutable.update(jid for i in self.active for jid in self.clients[i].ids if jid>=0)
++            for jid in mutable:
++                jobs[jid]=deepcopy(jobs[jid],memo)
++            memo[id(self.queue.jobs)]=jobs
+         branch=deepcopy(self,memo)
+         branch.log_decisions=False
++        branch.label_target=label_target
+         return branch
+ 
+     def tick(self):
+@@ -432,9 +447,21 @@
+             f=int(all(w.bits))
+             u=int(move=="execute" and f)
+             wrong=int(move=="execute" and not f)
+-            self.requests[i]=dict(id=i,arrival=w.arrival,terminal=t,action=move,F=f,U=u,W=wrong,
+-                                  expired=not s.open,expired_feasible=int(not s.open and f),mature=True,
+-                                  deferred=move=="defer",tier=w.tier,busy=w.busy,layout=w.layout)
++            budget,approval=(int(jid>=0) for jid in c.ids)
++            fee=sum(self.queue.jobs[jid]["fee"] for jid in c.ids if jid>=0)
++            loss=1800*wrong+600*(f-u)+fee
++            counts=self.economics
++            counts["terminated"]+=1
++            counts["U"]+=u
++            counts["W"]+=wrong
++            counts["B"]+=budget
++            counts["A"]+=approval
++            counts["loss"]+=loss
++            if self.label_target is None or i==self.label_target:
++                self.requests[i]=dict(id=i,arrival=w.arrival,terminal=t,action=move,F=f,U=u,W=wrong,
++                                      expired=not s.open,expired_feasible=int(not s.open and f),mature=True,
++                                      deferred=move=="defer",tier=w.tier,busy=w.busy,layout=w.layout,
++                                      B=budget,A=approval,fee=fee,wait=0,late=0,loss=loss)
+             c.done=True
+             return
+         c.waiting=-1
+@@ -453,12 +480,22 @@
+             c.paid[kind]="not_yet_arrived"
+             c.tried |= 1<<kind
+ 
++    def drain_services(self):
++        while self.queue.pending or any(self.queue.running):
++            self.clock+=1
++            self.queue.dispatch(self.clock)
++
++    def finish_labels(self):
++        if self.label_target is None or self.economics["terminated"]!=len(self.worlds):
++            raise ValueError("branch did not reach every original terminal")
++        self.drain_services()
++
+     def finish(self):
+         while (ctx:=self.next()) is not None:
+             self.apply(ctx)
+-        while self.queue.pending or any(self.queue.running):
+-            self.clock+=1
+-            self.queue.dispatch(self.clock)
++        if self.label_target is not None:
++            raise ValueError("use finish_labels for a compact branch")
++        self.drain_services()
+         for r in self.requests.values():
+             r.update(B=0,A=0,fee=0,wait=0,late=0)
+         for j in self.queue.jobs:
+--- /dev/null
++++ b/tests/test_branch_economics.py
+@@ -0,0 +1,75 @@
++from dataclasses import replace
++from pathlib import Path
++import sqlite3
++import tempfile
++import unittest
++
++from experiments.integrated import analysis, branches, design, engine, label_checkpoint, storage
++from scripts.profile_develop_branches import fixed_worlds
++
++
++class BranchEconomicsTests(unittest.TestCase):
++    def test_every_legal_action_against_full_physical_ledgers(self):
++        for number, q in ((0,0), (1,2), (4,3)):
++            env=replace(design.ENVIRONMENTS[number], workers=2, extra_fee=7)
++            worlds=fixed_worlds(32)
++            arm=engine.Arm(q=q)
++            def simulation():
++                return engine.Simulation(worlds,env,3,arm,streams=(19,23))
++            baseline=simulation().finish()
++            prefix=simulation()
++            compared=0
++            while (ctx:=prefix.next()) is not None:
++                state=ctx["s"]
++                if ctx["sentinel"] or ctx["extra"] or state.request not in (1,6,14,29):
++                    prefix.apply(ctx)
++                    continue
++                for action in state.actions:
++                    full=prefix.clone()
++                    compact=prefix.clone(label_target=state.request)
++                    full.apply(ctx,forced=action)
++                    compact.apply(ctx,forced=action)
++                    full.finish()
++                    while (following:=compact.next()) is not None:
++                        compact.apply(following)
++                    compact.finish_labels()
++                    result=branches.outcome_deltas(baseline,compact,state.request)
++                    self.assertEqual(result[:3],analysis.decomposition(baseline.requests,full.requests,state.request))
++                    target={k:full.requests[state.request][k]-baseline.requests[state.request][k]
++                            for k in ("U","W","B","A")}
++                    neighbor={k:sum(r[k]-baseline.requests[i][k] for i,r in full.requests.items()
++                                    if i!=state.request) for k in target}
++                    self.assertEqual(result[3:],(target,neighbor))
++                    self.assertEqual(compact.queue.jobs,full.queue.jobs)
++                    self.assertEqual(vars(compact.history),vars(full.history))
++                    self.assertEqual(set(compact.requests),{state.request})
++                    compared+=1
++                prefix.apply(ctx)
++            self.assertGreater(compared,4)
++            self.assertEqual(prefix.finish().requests,baseline.requests)
++
++    def test_checkpoint_identity_covers_seed_world_and_public_state(self):
++        with tempfile.TemporaryDirectory() as directory:
++            pool=Path(directory)
++            attempt=pool/"attempt"
++            attempt.mkdir()
++            key=dict(split="development",scenario=0,pool=0,seed=11,n=1,world="a")
++            storage.put(pool/"identity.json",dict(key,stage="develop",context="first"))
++            state=dict(request=0,step=0,open=True)
++            actions=("execute","defer")
++            rows=[dict(request=0,state=state,action=a) for a in actions]
++            with label_checkpoint.open_groups(attempt,key) as groups:
++                self.assertIsNone(groups.lookup(state,actions))
++                groups.save(state,actions,rows)
++            for replacement in (dict(key,world="b"),dict(key,seed=12)):
++                with self.assertRaises(ValueError):
++                    with label_checkpoint.open_groups(attempt,replacement):
++                        pass
++            with self.assertRaisesRegex(ValueError,"state"):
++                with label_checkpoint.open_groups(attempt,key) as groups:
++                    groups.lookup(dict(state,open=False),actions)
++            with sqlite3.connect(pool/"label-progress.sqlite3") as db:
++                db.execute("update groups set n=n+1")
++            with self.assertRaisesRegex(ValueError,"row count"):
++                with label_checkpoint.open_groups(attempt,key) as groups:
++                    groups.lookup(state,actions)
+--- /dev/null
++++ b/scripts/profile_develop_branches.py
+@@ -0,0 +1,125 @@
++"""Profile branch labelling in an isolated process. UTC timings here are not exclusive benchmarks."""
++import argparse
++from collections import Counter
++from contextlib import ExitStack
++from dataclasses import replace
++import hashlib
++import json
++from pathlib import Path
++import tempfile
++import time
++from unittest.mock import patch
++
++from experiments.integrated import branches, design, engine, label_checkpoint as checkpoint, native, storage
++
++
++def fixed_worlds(n):
++    """Deterministic arrivals at 12 per minute, with both signs of each hidden fact."""
++    return tuple(engine.World(i // 12, i % 3, i % 2, 1, 3 + i % 3, 1 + i % 4,
++                              (int(i % 5 != 0), int(i % 7 != 0)), i % 3 != 0,
++                              (i % 10) / 10, (i % 9) / 9, (i % 13) / 13, .4,
++                              tuple((i % 8 != 0, 1 + (i + k) % 3, .3) for k in range(6)), i)
++                 for i in range(n))
++
++
++def profile(worlds, env, phase, streams, sample_seed, key, directory, *, resume=False):
++    baseline = engine.Simulation(worlds, env, phase, engine.Arm(), streams=streams).finish()
++    eligible = sorted(branches.targets(baseline.traces, sample_seed))
++    if not eligible:
++        raise ValueError("no labelled decision in profiling input")
++    selected = {eligible[(len(eligible) - 1) * i // 3] for i in range(4)}
++    choices = branches.targets(baseline.traces, sample_seed)
++    selected = {i: choices[i] for i in selected}
++    cost = Counter()
++    calls = Counter()
++    started = time.perf_counter()
++    digest = hashlib.sha256()
++    nrows = 0
++
++    def measure(owner, name, group, branch_only=False):
++        method = getattr(owner, name)
++        def timed(instance, *args, **kwargs):
++            if branch_only and instance.log_decisions:
++                return method(instance, *args, **kwargs)
++            before = time.perf_counter()
++            try:
++                return method(instance, *args, **kwargs)
++            finally:
++                cost[group] += time.perf_counter() - before
++                calls[group] += 1
++        return patch.object(owner, name, timed)
++
++    def measure_function(function):
++        def timed(*args, **kwargs):
++            before = time.perf_counter()
++            try:
++                return function(*args, **kwargs)
++            finally:
++                cost["outcome_aggregation"] += time.perf_counter() - before
++                calls["outcome_aggregation"] += 1
++        return timed
++
++    with ExitStack() as stack:
++        stack.enter_context(patch.object(branches, "targets", return_value=selected))
++        for name in ("lookup", "save", "finish"):
++            stack.enter_context(measure(checkpoint.Groups, name, "checkpoint_io"))
++        stack.enter_context(measure(engine.Simulation, "clone", "clone"))
++        if hasattr(branches, "outcome_deltas"):
++            stack.enter_context(patch.object(branches, "outcome_deltas", measure_function(branches.outcome_deltas)))
++        else:
++            stack.enter_context(patch.object(branches, "decomposition", measure_function(branches.decomposition)))
++            # In label_branches the four other all-request reductions resolve sum in this module.
++            stack.enter_context(patch.object(branches, "sum", measure_function(sum), create=True))
++        for name in ("next", "apply"):
++            stack.enter_context(measure(engine.Simulation, name, "fifo_suffix", True))
++        # finish() walks terminal outcomes and physical jobs in the pinned candidate.
++        # The optimized branch calls finish_labels() for the service drain alone.
++        end = "finish_labels" if hasattr(engine.Simulation, "finish_labels") else "finish"
++        stack.enter_context(measure(engine.Simulation, end, "cleanup", True))
++        with checkpoint.open_groups(directory, key) as groups:
++            for row in branches.label_branches(worlds, env, phase, baseline, key, streams, sample_seed, groups):
++                digest.update((json.dumps(row, sort_keys=True, separators=(",", ":"))+"\n").encode())
++                nrows += 1
++    if resume and calls["clone"]:
++        raise ValueError("complete request groups unexpectedly replayed")
++    # The residual also contains base replay, target checks and JSON serialization.
++    return dict(n=len(worlds), selected=sorted(selected), labels=nrows, digest=digest.hexdigest(),
++                wall_seconds=time.perf_counter()-started, seconds=dict(cost), calls=dict(calls))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--registered", action="store_true")
++    parser.add_argument("--fixture-size", type=int, default=96)
++    args = parser.parse_args()
++    env = design.ENVIRONMENTS[0]
++    with tempfile.TemporaryDirectory() as tmp:
++        directory = Path(tmp)
++        if args.registered:
++            # This path may only profile sampled prefixes under the new shared CPU grant.
++            from scripts.verify_registered_g4 import guardian
++            guardian("G4-develop-checkpoint-science")
++            binary, _ = native.compile_native(directory)
++            worlds, phase, _ = native.generate(binary, "development", 0, 0, design.N)
++            streams = tuple(design.seed("development", 0, 0, k) for k in ("audit", "stress"))
++            sample = design.seed("development", 0, 0, "sample")
++        else:
++            if not 16 <= args.fixture_size <= 256:
++                parser.error("fixed input size must be between 16 and 256")
++            worlds, phase, streams, sample = fixed_worlds(args.fixture_size), 0, (3,4), 17
++            env = replace(env, workers=2)
++        key=dict(split="development", scenario=0, pool=0, seed=design.stage_seed("develop",0,0),
++                 n=len(worlds), **native.tape_keys(worlds,phase))
++        attempt=directory/"attempt"
++        attempt.mkdir()
++        storage.put(directory/"identity.json",dict(key,stage="develop",context="profiling"))
++        fresh=profile(worlds,env,phase,streams,sample,key,attempt)
++        recovered=profile(worlds,env,phase,streams,sample,key,attempt,resume=True)
++        if (fresh["labels"],fresh["digest"]) != (recovered["labels"],recovered["digest"]):
++            raise ValueError("recovered group differs")
++        print(json.dumps(dict(input="registered sample" if args.registered else "fixed",
++                              world=key["world"], fresh=fresh, recovered=recovered)))
++
++
++if __name__ == "__main__":
++    main()

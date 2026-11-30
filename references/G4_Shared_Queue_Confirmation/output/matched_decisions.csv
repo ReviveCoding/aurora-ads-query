@@ -1,0 +1,12 @@
+scenario,stationary_primary,wrong_reduced,all_loss_reduced
+stationary_normal,True,True,True
+stationary_congested,True,True,True
+switch128,False,True,True
+switch16,False,True,True
+equal_risk,False,False,False
+lag32,False,False,False
+archive25,False,True,True
+common_outage,False,True,True
+geometric128,False,True,True
+geometric16,False,True,True
+independent,False,False,False

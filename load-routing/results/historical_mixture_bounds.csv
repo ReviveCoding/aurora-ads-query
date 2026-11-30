@@ -1,0 +1,3 @@
+constraint,learned_pool_share
+maximum learned share from normal wrong margin,0.20742235676645362
+minimum learned share from congested completion margin,0.8262224676360512

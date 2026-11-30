@@ -1,0 +1,34 @@
+{
+  "study": "G4 independent follow-up on selective queries and first available receipts",
+  "parent": "G4-campaign-change-confirmation-1",
+  "parent_archive_sha256": "764366145281ae4bf5c27b848ae8a4bf1d7f048f827efd2f91e12ccc8a672f89",
+  "reference_sha256": {
+    "campaign.py": "8a20eb86c8d6471e799dac90a95deb67c9139da89ade5e0b712510338ede2748",
+    "planning.py": "eb5875a7ee823a3b1c5be54559e5f44d53bd2c1e36e3a62779ca85b11d3ae0da",
+    "protocol.json": "05a14664bfa90c8d9dba0c6c2b6f28a64f15e533561e8e0c9ab457073b9f28bc",
+    "learned_model.json": "388f907e16c51a817651d1cbba86e29862f4c2a77dad79e5d6595488fbabd5ba"
+  },
+  "sample": {"seed":339175,"per_layout":40000,"layouts":["both_visible","one_missing","both_missing"]},
+  "deadline": {"seed":471503,"conditional_requests":20000},
+  "alarm": {"natural_seed":471509,"conditional_seed":471511,"conditional_requests":100000,
+    "scenarios": {"timely_90_05":[0.90,0.05,1.0],"coverage_90pct":[0.90,0.05,0.90],"coverage_80pct":[0.90,0.05,0.80],"noisier":[0.90,0.10,1.0],"specific":[0.90,0.005,1.0],"perfect":[1.0,0.0,1.0],"absent":[0.0,0.0,0.0]},
+    "scenario_fields":["sensitivity_if_available","false_positive_if_available","timely_coverage_in_each_class"],
+    "arms":["learned_2","defer_on_alert","verify_keep","verify_forget"],
+    "availability":"Only already-available warnings may change a decision. Late or missing warnings fall back immediately to learned_2. Hypothetical signal allocation uses new uniform draws independent of service, expiry and other events conditional on truth. The policy sees only the delivered warning. All paid tests retain their fee.",
+    "eligible":"At a learned_2 execution: repeat, busy, open, approval positive, budget unknown, budget lookup still allowed and no subscribed push.",
+    "verify_keep":"When flagged pay once. Execute only on a positive budget receipt while open. Failed, negative or late receipt defers.",
+    "verify_forget":"When flagged pay once then use the parent's terminal rule on the resulting public state, including on missing reply.",
+    "comparison":"Use the same flag and lookup tape across arms. On the natural 120000 paired requests use the incumbent as risk comparator. Report candidate wrong minus rule and candidate useful minus [rule + 0.90*(learned_2-rule)]. An upper paired 95% risk bound <= 0 AND a lower paired 95% retained-utility contrast >= 0 are needed to claim both statistical gates in the simulated sample. Report exact population values separately.",
+    "source_gate":"A real measurement requires an as-of predecision warning with availability time, coverage for all eligible requests, and an independent later budget record applicable at decision, linked by request/campaign and effective version. To compare aftermaths directly one also needs observed paid-query/closure timing and matched or randomized action support. Unpaired mock snapshots do not qualify."
+  },
+  "arms":["rule","prune","blocking","first_receipt","learned_2"],
+  "prune":"In ordinary tier, budget unknown after its only lookup has failed, approval unknown and no scheduled budget push: defer when rule would query approval.",
+  "deadline_condition":"Ordinary busy tier, two simulated minutes remaining, open, approval confirmed, budget unknown, budget push subscribed, paid budget lookup not yet attempted and admissible. Parent rule waits.",
+  "blocking":"Apply prune; at deadline_condition pay for a budget lookup, observe available receipts when that lookup returns. Continue by the same rule.",
+  "first_receipt":"As blocking; at deadline_condition a trusted subscribed budget push strictly before the paid response can immediately end the decision. Equal-time closure wins, late reply cannot reopen the decision. No service cancellation credit, no change in other requests.",
+  "inference":{"seed":381129,"draws":10000,"unit":"complete paired request, bootstrap within each of the three equally weighted starting layouts. Percentile two-sided 95% intervals. For an enriched conditional sample use a paired bootstrap on whole conditional requests. No optional stopping, no pooling of enrichment into the main 120000."},
+  "confirmatory_order":["first_receipt minus rule","first_receipt minus prune","first_receipt minus blocking","prune minus rule"],
+  "decision":"Fixed sequence at two-sided 5%, advance only if upper loss bound is strictly below zero. For full candidate additionally require lower exact population loss, zero newly wrong requests and zero previously useful requests lost versus incumbent, with the invariants checked over reachable scenarios. Conditional subtrial checks the net gain in useful rate versus waiting against 0.32/6. No actual service overhead is assumed; report its break-even price versus blocking.",
+  "separate_samples":"Deadline subtrial samples the two-minute future conditional on its initial public state, using the parent hazards and service law. Enriched alarm trials sample the eligible state's current/future budget and service law, with no early termination of sampling. Never add either conditional denominator to the main cohort.",
+  "scope":"Frozen synthetic campaign generator and costs; no refit, live execution, training, or use of outcome labels as policy features. Prior 12000 and 60000 requests were used only for design, not confirmation."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "G4-F08-development-v1",
+  "unit": "one independent eight-worker FIFO, paired by complete synthetic world",
+  "policy": "frozen load_router, including its cold-start rule",
+  "arms": ["frozen", "off", "on"],
+  "conditions": ["normal_uniform", "congested_selective", "normal_selective"],
+  "pools_per_condition": 8,
+  "requests_per_pool": 2400,
+  "development_seed_base": 730000000,
+  "seed_formula": "base + 10000 * frozen scenario index + pool, arrival phase generator uses seed + 240000000",
+  "reserved_future_bases": {"calibration": 740000000, "selection": 750000000, "confirmation": 760000000},
+  "fixture": "25 deterministic requests, first_receipt, identical submissions up to the target decision; no random draws",
+  "cancellation": "Only at an existing public decision. Cancel an unstarted lookup on terminal action or when its own fact is observed. Protect assigned sentinel audits, preserve submission fees. Service starts at a timestamp precede decisions and cancellations at that timestamp. Keep running work through finish. No early wake from a future expiry, projected queue delay or private service draw.",
+  "parity": "Compare every decision and request outcome with frozen booking when disabled. Include full and first-16-minute/remainder counts. A parity failure invalidates the pool.",
+  "denominator": "All planned pools and original requests. Preserve failed/incomplete plans and all deferred, expired, canceled and unresolved outcomes. No replacement seeds.",
+  "pilot_screen": "Advance only after exact control parity, no illegal cancellations, and both a real queued cancellation and net saved worker-minutes in at least two independent congested pools. Descriptive paired intervals, not policy adoption.",
+  "confirmation": "Fresh seeds only. Paired two-sided 95% t intervals by pool. Both primary conditions must have upper wrong difference versus frozen rule <= 0 and lower useful margin versus 0.1 frozen rule + 0.9 frozen learned_2 >= 0, and upper change in modeled loss versus off <= 0. Require lower net worker-minutes saved > 0 under congestion and upper wrong difference versus rule <= 0 under normal/selective."
+}
