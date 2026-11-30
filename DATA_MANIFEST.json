@@ -34,7 +34,7 @@
   "frozen_manifests": [
     {
       "path": "baseline/MANIFEST.sha256",
-      "sha256": "ee5a316e3700aeacb326b244d73a905cbd05c9b33b707596ad5e2fd3bf422d17"
+      "sha256": "f681e162387c6cc149504fdd8a94e7f7cc4529ca3f9e2b144bb15922ebf3eb67"
     },
     {
       "path": "load-routing/MANIFEST.sha256",

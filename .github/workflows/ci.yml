@@ -21,6 +21,8 @@ jobs:
       MKL_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
@@ -28,6 +30,12 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install -r runtime/requirements.txt
+      - name: Verify an offline Git checkout
+        run: |
+          git bundle create "$RUNNER_TEMP/research.bundle" HEAD
+          git init --bare "$RUNNER_TEMP/offline.git"
+          git -C "$RUNNER_TEMP/offline.git" fetch "$RUNNER_TEMP/research.bundle" HEAD:refs/heads/checked
+          test "$(git rev-parse HEAD)" = "$(git -C "$RUNNER_TEMP/offline.git" rev-parse refs/heads/checked)"
       - name: Verify archives, inputs and runtime
         run: |
           scripts/g4-python scripts/verify_release.py check

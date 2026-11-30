@@ -1,6 +1,6 @@
-# First local G4 experiment
+# Development protocols
 
-The first pending change is how to handle an open request with unresolved budget and a silent warning channel under low traffic. The second is whether canceling an obsolete queued lookup before service starts helps under congestion. Develop them separately so a change in the decision rule can be distinguished from a change in queue service.
+The studies examine two decisions separately: how to handle an unresolved budget when the warning channel is silent, and whether to cancel an obsolete queued lookup before service starts. The cancellation pilot is complete. One congested pool met the two-part advancement screen. The protocol required two. See the [measured results](../docs/results.md).
 
 ## 1. Silent budget decisions
 

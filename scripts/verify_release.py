@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "baseline"
 ROUTING = ROOT / "load-routing"
 ARCHIVES = {
-    "G4_Reproduction_Kit_EN.zip": "5ca6cb79c27d80188186b0dee2cb1204e3c26ebdb52ad10957d04bc8d43aa1e6",
+    "G4_Reproduction_Kit_EN.zip": "97682505c1ffad9a8e4fe2f42df18e27506058d46fe3ccfded9fef7ec71234b5",
     "G4_Load_Routing_Evidence.zip": "9214bd5655c6118e96f269bfcf55e0b70e4073c05887e556432056a7294e2a7b",
 }
 STAGES = ("initial", "confirmation", "followup", "signals", "exploration", "development", "queue")

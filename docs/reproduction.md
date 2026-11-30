@@ -1,5 +1,19 @@
 # Reproducing the release
 
+## Offline checkout
+
+Download the release files into the same directory and run the commands below on a Linux x86-64 machine with Git installed. The bundle includes the branch and release tags, so provenance checks can identify the source without a network connection.
+
+```sh
+sha256sum -c SHA256SUMS.txt
+git clone aurora-ads-query-v0.1.1.bundle aurora-ads-query
+cd aurora-ads-query
+git rev-parse HEAD
+git rev-parse 'v0.1.1^{commit}'
+```
+
+The last two commands should print the same commit. Install the numerical environment as described in the [README](../README.md). For a paused campaign, follow the [checkpoint transfer instructions](checkpoint-transfer.md).
+
 ## Historical evidence
 
 Run `scripts/g4-python scripts/verify_release.py check` from a Git checkout. It verifies the two distribution archives, the manifests of the extracted baseline, routing and shared-queue trees, and the frozen historical input list. To reproduce the numerical outputs in the reference environment, use the image defined in [runtime/Dockerfile](../runtime/Dockerfile) and run `python scripts/verify_release.py replay` in the mounted checkout. The numerical replay has seven stages and seven routing tables.
@@ -20,4 +34,4 @@ The archive contains a portable pilot receipt and all 99 scientific files named 
 
 The release default implements the simulator used to collect the reported measurements. For an independent engineering comparison, apply the three files in `variants/` in numeric order to a separate clean checkout, one at a time with `git apply`. The first permits yielding after a completed pool. The second checkpoints replayed branch labels. The third adds incremental loss accounting and a fixed-input profiler. The CI job checks that the patches apply and runs their fixed-input tests. These variants have no full-pool speedup or policy-performance claim.
 
-The original campaign checks source and environment identity before reusing successful receipts. Continue that campaign from its saved original environment. Use a new output directory for experiments from this published checkout.
+Use the saved original environment to continue an existing campaign. Start new studies in a separate output directory. The checkpoint reader records cross-host development results with their actual host identity.

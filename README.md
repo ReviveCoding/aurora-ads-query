@@ -17,7 +17,7 @@ See the [result definitions and evidence](docs/results.md) and the [historical r
 
 ## Run the checks
 
-Use Linux x86-64, CPython 3.12.14, Git and a C++17 compiler. From the repository root, install the fixed numerical environment and verify the distributed evidence.
+Use Linux x86-64, CPython 3.12.14, Git and a C++17 compiler. Start from a Git checkout. For offline use, clone the full-history bundle from the release. Install the fixed numerical environment in the checkout and verify the evidence.
 
 ```sh
 python3.12 -m venv .venv
@@ -43,4 +43,6 @@ The plan prints stage allocations without starting a campaign. The Linux tests c
 | `verification/` | Independent readers for raw ledgers and published tables |
 | `variants/` | Development-only changes to yield between pools, checkpoint branch labels and accumulate losses incrementally |
 
-The [release assets](https://github.com/ReviveCoding/aurora-ads-query/releases/tag/v0.1.0) include the full synthetic cancellation ledgers and checksums. The [reproduction notes](docs/reproduction.md) describe the historical archives, optional variants and checkpoint boundaries.
+The [release assets](https://github.com/ReviveCoding/aurora-ads-query/releases/latest) include an offline Git bundle, source ZIP, full synthetic cancellation ledgers and SHA-256 checksums. The [reproduction notes](docs/reproduction.md) describe the historical archives, optional variants and checkpoint boundaries.
+
+To move an existing research campaign, see [continuing a development checkpoint](docs/checkpoint-transfer.md). It explains how to verify saved results and select the next registered pool on another host.
