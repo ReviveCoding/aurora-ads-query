@@ -1,13 +1,13 @@
 """Recalculate the release tables from the recorded synthetic pool results."""
 from collections import defaultdict
 import csv
-import hashlib
 import json
 from pathlib import Path
 
 from experiments.cancel_queue.run import pilot_summary, plan
 from experiments.integrated.analysis import interval
 from experiments.integrated.design import MATCHED, seed
+from experiments.integrated.storage import sha
 from experiments.integrated.workflow import check_matched_rows, verify_f08_pairs
 
 
@@ -17,7 +17,7 @@ FIELDS = ("wrong_per_1000_pairs", "loss_per_1000_pairs", "background_loss_per_10
 
 def read_rows(path):
     with path.open(newline="") as stream:
-        return list(csv.DictReader(stream))
+        yield from csv.DictReader(stream)
 
 
 def require(test, message):
@@ -28,13 +28,13 @@ def require(test, message):
 def verify_pilot():
     root = EVIDENCE / "f08"
     receipt = json.loads((root / "run.json").read_text())
-    pairs = read_rows(root / "paired.csv")
+    pairs = list(read_rows(root / "paired.csv"))
     expected = {(r["condition"], r["pool"], r["seed"], r["n"]) for r in plan("pilot")}
     actual = {(r["condition"], int(r["pool"]), int(r["seed"]), int(r["n"])) for r in pairs}
     require(actual == expected and len(pairs) == len(expected) == 24, "pilot pool identities")
     for name in ("summary.json", "paired.csv", "pools.csv"):
-        require(hashlib.sha256((root / name).read_bytes()).hexdigest() == receipt["results_sha256"][name], name)
-    verify_f08_pairs(pairs, read_rows(root / "pools.csv"))
+        require(sha(root / name) == receipt["results_sha256"][name], name)
+    verify_f08_pairs(pairs, list(read_rows(root / "pools.csv")))
     numeric = ("canceled", "saved_worker_minutes", "delta_loss_per_request", "wrong_vs_rule_pp", "completion_margin_pp")
     inputs = [{**r, **{key: float(r[key]) for key in numeric}} for r in pairs]
     require(pilot_summary(inputs) == json.loads((root / "summary.json").read_text()), "pilot screen or intervals")
