@@ -243,8 +243,13 @@ def interval(values):
 
 def resample(values,seed):
     import numpy as np
-    rng=np.random.default_rng(seed)
-    return np.quantile(rng.choice(values,(2000,len(values))).mean(axis=1),[.025,.975]).tolist()
+    rng = np.random.default_rng(seed)
+    means = np.empty(2000, dtype=np.float64)
+    batch = max(1, min(len(means), 131072 // max(1, len(values))))
+    for start in range(0, len(means), batch):
+        stop = min(start + batch, len(means))
+        means[start:stop] = rng.choice(values, (stop - start, len(values))).mean(axis=1)
+    return np.quantile(means, [.025, .975]).tolist()
 
 
 def criteria(cancel):
