@@ -324,22 +324,40 @@ def run_world(out,stage,dep,split,scenario,pool,binary):
                               [env.rate*.2,env.rate*1.8] if env.arrival=="burst" else [env.rate]))
     natural=natural_pairs(baseline.pair_times,N)
     put(out/"natural_pairs.json",natural)
-    def requests(a):
-        return {r["id"]:r for r in read_lines(paths[a]/"requests.jsonl")}
+    def references(name, arm):
+        refarms={c:CONTROLS_BY_ARM[c] for c in CONTROLS}
+        refarms.update({k.rsplit("/",1)[-1]:v for k,v in comparisons.items() if k.startswith(name+"/")})
+        if stage=="audit":
+            refarms["protected_only"]=replace(arm,audit="")
+            if "weighted" in arm.audit:
+                refarms["uniform_allocation"]=replace(arm,audit=arm.audit.replace("weighted","uniform"))
+            if arm.update:
+                refarms["same_allocation_update_off"]=replace(arm,update=False)
+        return refarms
+
+    references_by_name = {name: references(name, arm) for name, arm in comparisons.items()
+                          if name in candidates}
+    uses = {}
+    for name, refs in references_by_name.items():
+        for arm in (comparisons[name], *refs.values()):
+            uses[arm] = uses.get(arm, 0) + 1
+    cached = {}
+    def requests(arm):
+        uses[arm] -= 1
+        if arm in cached:
+            return cached.pop(arm) if not uses[arm] else cached[arm]
+        rows = {r["id"]: {field: r[field] for field in ("U", "W", "expired", "loss")}
+                for r in read_lines(paths[arm]/"requests.jsonl")}
+        if uses[arm]:
+            cached[arm] = rows
+        return rows
     comparisons_out={}
     for name,arm in comparisons.items():
         off=comparisons.get(name+"/off",arm)
         endpoint=analysis.endpoints(totals[arm],totals[Arm(base="rule")],totals[Arm(base="learned_2")],totals[off])
-        refarms={c:CONTROLS_BY_ARM[c] for c in CONTROLS}
-        refarms.update({k.rsplit("/",1)[-1]:v for k,v in comparisons.items() if k.startswith(name+"/")})
         table={}
         if name in candidates:
-            if stage=="audit":
-                refarms["protected_only"]=replace(arm,audit="")
-                if "weighted" in arm.audit:
-                    refarms["uniform_allocation"]=replace(arm,audit=arm.audit.replace("weighted","uniform"))
-                if arm.update:
-                    refarms["same_allocation_update_off"]=replace(arm,update=False)
+            refarms = references_by_name[name]
             result=requests(arm)
             for ref,a in refarms.items():
                 previous=requests(a)
@@ -348,7 +366,7 @@ def run_world(out,stage,dep,split,scenario,pool,binary):
                 table[ref]=dict(impact,delta_loss=impact["total_delta_cents"]/(100*N),
                                 delta_minutes=totals[arm]["minutes"]-totals[a]["minutes"])
                 if stage=="audit" and ref in ("protected_only","uniform_allocation","same_allocation_update_off"):
-                    targeted={j["id"] for source in (arm,a) for j in read_lines(paths[source]/"jobs.jsonl") if j["extra"]}
+                    targeted=interventions[arm]["extra"] | interventions[a]["extra"]
                     direct=sum(result[i]["loss"]-previous[i]["loss"] for i in targeted)/(100*N)
                     table[ref].update(extra_target_count=len(targeted),target_loss=direct,
                                       other_loss=table[ref]["delta_loss"]-direct)
