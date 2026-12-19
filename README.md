@@ -17,12 +17,21 @@ See the [result definitions and evidence](docs/results.md) and the [historical r
 
 ## Run the checks
 
-Use Linux x86-64, CPython 3.12.14, Git and a C++17 compiler. Start from a Git checkout. For offline use, clone the full-history bundle from the release. Install the fixed numerical environment in the checkout and verify the evidence.
+Use Linux x86-64, CPython 3.12.14, Git and a C++17 compiler. Start from a Git checkout. For offline use, clone the full-history bundle from the release. For the historical v0.1.1 bundle, compare `git rev-parse HEAD` with `git rev-parse 'v0.1.1^{commit}'` before replay. A newer checkout can contain changes since that tag.
+
+### Check the archives
 
 ```sh
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r runtime/requirements.txt
 scripts/g4-python scripts/verify_release.py check
+```
+
+This checks the two distribution archives, extracted manifests and historical input list. The [English reproduction handbook](baseline/G4_Reproduction_Handbook_EN.md) covers the earlier experiments.
+
+### Inspect the plan and review the tables
+
+```sh
 scripts/g4-python experiments/integrated/run.py preflight
 scripts/g4-python experiments/integrated/run.py plan all
 scripts/g4-python -m unittest discover -s tests
@@ -30,7 +39,7 @@ scripts/g4-python -m unittest discover -s references/G4_Shared_Queue_Confirmatio
 scripts/g4-python -m verification.review_release_tables
 ```
 
-The plan prints stage allocations without starting a campaign. The Linux tests compile the native queue adapters. The Windows launcher prepares the registered Docker image and runs the integrity check by default. Run `Start-G4.cmd --check` with Docker Desktop available, or use `g4-env.cmd` to pass a command to the prepared image.
+The plan prints stage allocations without starting a campaign. The table review checks the recorded evidence behind the [reported comparisons](docs/results.md). The Linux tests compile the native queue adapters. The Windows launcher prepares the registered Docker image and runs the integrity check by default. Run `Start-G4.cmd --check` with Docker Desktop available, or use `g4-env.cmd` to pass a command to the prepared image.
 
 ## Repository guide
 
