@@ -55,3 +55,5 @@ The plan prints stage allocations without starting a campaign. The table review 
 The [release assets](https://github.com/ReviveCoding/aurora-ads-query/releases/latest) include an offline Git bundle, source ZIP, full synthetic cancellation ledgers and SHA-256 checksums. The [reproduction notes](docs/reproduction.md) describe the historical archives, optional variants and checkpoint boundaries.
 
 To move an existing research campaign, see [continuing a development checkpoint](docs/checkpoint-transfer.md). It explains how to verify saved results and select the next registered pool on another host.
+
+[Technical report](TECHNICAL_REPORT.md)
