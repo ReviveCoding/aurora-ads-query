@@ -59,3 +59,9 @@ To move an existing research campaign, see [continuing a development checkpoint]
 ## Technical report
 
 [PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
+
+## Pretrained weights and inference
+
+The frozen lookup and timing probabilities drive the two-step learned planner in the shared-queue study. The release includes a CPU scorer for all 40 starting states.
+
+[Download the weights](https://github.com/ReviveCoding/aurora-ads-query/releases/tag/reference-weights-v1) · [Run inference and reproduce the checks](WEIGHTS.md) · [Inference code](tools/infer_reference.py)
