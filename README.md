@@ -56,4 +56,6 @@ The [release assets](https://github.com/ReviveCoding/aurora-ads-query/releases/l
 
 To move an existing research campaign, see [continuing a development checkpoint](docs/checkpoint-transfer.md). It explains how to verify saved results and select the next registered pool on another host.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)

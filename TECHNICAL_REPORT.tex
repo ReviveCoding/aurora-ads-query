@@ -1,0 +1,186 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={The cost of a lookup in a shared advertising queue},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize aurora-ads-query}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{The cost of a lookup in a shared advertising queue}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries The cost of a lookup in a shared advertising queue\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+A campaign change requires both approval and sufficient budget. A policy has four simulated minutes and shares eight FIFO workers with other requests. A lookup can avert a bad execution while delaying an unrelated request. The experiments separate the value of a receipt from the value of freeing a worker.
+
+\sub{Main finding}
+
+A budget check costs less than an approval check. The ordering can reverse when a cheap lookup occupies the last worker needed by a more urgent request. The relevant cost includes waiting imposed on the other requests.
+
+\sub{Decision costs}
+
+With $B$ budget checks, $A$ approval checks, $W$ wrong executions and $M$ missed feasible completions, the corresponding fee and error terms total $32B+48A+1800W+600M$ cents. Track worker time alongside these terms. Deferrals and expirations remain in the request population. A valid-completion rate conditioned on execution would reward policies that decline hard cases.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Receipt, cancellation and allocation rules & Completion and shared worker time & Simulation \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/aurora-ads-query/tree/13d90c5c47f9379d090883b2a36b6a2a3caa25a8}{\texttt{13d90c5c47f9}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Three comparisons}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.5\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Intervention & \bfseries\color{Teal} Unit and scale & \bfseries\color{Teal} Observed contrast \\
+\midrule
+Sequential receipt policy & 120,000 requests & 70 more valid completions, 1,289 fewer lookups, unchanged wrong executions \\
+Cancel obsolete work & 24 paired pools of 2,400 requests & All 22 cancellations occurred in the congested selective condition \\
+Assign simultaneous lookups & 176 pools, 135,168 eligible pairs & Signed guard beat uniform allocation and trailed 48-observation memory in both stationary conditions \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+In the congested condition, valid completions rose from 8,093 to 8,117 and errors fell from 176 to 172. Worker use fell by just three minutes across eight pools. Mean savings were 0.375 minutes per pool (95\% interval \ensuremath{-}1.232 to 1.982). Only one pool both canceled work and saved time. Advancement required two. A large request count cannot compensate for few independent queues.
+
+\sub{Numerical check}
+
+\mathline{8117-8093=24,\quad 176-172=4,\quad 3/8=0.375}
+
+The 24 extra completions exceed the number of cancellations. Accounting for indirect changes to other requests is essential. A one-to-one attribution to canceled work would not explain the totals.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{Pricing information when a lookup occupies a worker}
+
+At a decision point let $p$ be the probability of a wrong execution that a perfect lookup would prevent. Let $q$ be the expected number of additional missed completions across the pool due to that lookup. Evaluate both against proceeding immediately, with all other costs unchanged.
+
+\sub{Proposition}
+
+For fee $f$ in cents and no other consequence, the lookup has positive expected value precisely when the expected avoided penalty exceeds its direct and congestion costs.
+
+\mathline{1800p>f+600q,\qquad p_{\rm break}=(f+600q)/1800.}
+
+\textbf{Derivation.} A prevented wrong execution saves 1,800 cents. By linearity, the expected savings are $1800p$. Subtract the fee and expected missed-completion penalty. No independence assumption between queue delay and execution risk is needed for this additive expectation. An imperfect lookup replaces $p$ with its actual reduction in error probability.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Extra misses & \bfseries\color{Teal} Budget threshold, \% & \bfseries\color{Teal} Approval threshold, \% \\
+\midrule
+0 & 1.777778 & 2.666667 \\
+0.01 & 2.111111 & 3 \\
+0.05 & 3.444444 & 4.333333 \\
+0.1 & 5.111111 & 6 \\
+0.25 & 10.111111 & 11 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The thresholds are illustrations for a single marginal request. A 0.10 expected loss of feasible completions adds 60 cents, more than either direct fee. The experiment would need matched worker histories to estimate that externality.
+
+\chaptertitle{04\quad VERIFICATION}{Dependence within a group}
+
+\kicker{Audit unit\quad worker pool}
+
+Replay one queue at a time. Hold arrivals and provider response tapes fixed and let worker occupancy evolve under each policy. Check cancellation time against scheduled service start. Compare paired totals across pools, keeping stationary and changing conditions separate.
+
+\sub{Statistical considerations}
+
+When several observations share the same source, the independent sampling unit can be much larger than a row. For a paired comparison let $S_g$ be the sum of signed differences within group $g$ and $N_g$ the number of eligible rows. The row-weighted target and the equal-group target are
+
+\mathline{\widehat D_r=\frac{\sum_g S_g}{\sum_g N_g},\qquad \widehat D_g=\frac1G\sum_g\frac{S_g}{N_g}.}
+
+The first estimates a change for a typical row. The second gives each source equal influence regardless of its length. When a study specifies one target, the other is a sensitivity analysis. Equal-sized groups make the two estimates coincide.
+
+For a paired cluster bootstrap, sample group identifiers with replacement. Copy all observations of the selected group into both arms with the same multiplicity. Recompute the complete statistic within each draw, including any ratio or class average. A rowwise draw would detach measurements that share circumstances. With only a few independent groups, report individual differences and the result of omitting each group.
+
+\sub{Reproduction and disposition}
+
+Compare matched arm totals within pool before averaging. Keep simultaneous eligibility separate from natural arrivals. The allocation criterion required improvement against both comparators, so the uniform comparison alone was insufficient. The integrated development record covers four of 64 planned pools. Its 96,000 requests and 68,761 legal action labels remain development evidence. The historical handbook and current pool summaries describe different experiments.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{aurora-ads-query}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/aurora-ads-query/blob/13d90c5c47f9379d090883b2a36b6a2a3caa25a8/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/aurora-ads-query/blob/13d90c5c47f9379d090883b2a36b6a2a3caa25a8/docs/results.md}{docs/\allowbreak{}results.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/aurora-ads-query/blob/13d90c5c47f9379d090883b2a36b6a2a3caa25a8/evidence/matched/summary.json}{evidence/\allowbreak{}matched/\allowbreak{}summary.json}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/aurora-ads-query/blob/13d90c5c47f9379d090883b2a36b6a2a3caa25a8/evidence/f08/summary.json}{evidence/\allowbreak{}f08/\allowbreak{}summary.json}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/aurora-ads-query/blob/13d90c5c47f9379d090883b2a36b6a2a3caa25a8/baseline/G4_Reproduction_Handbook_EN.md}{baseline/\allowbreak{}G4\_\allowbreak{}Reproduction\_\allowbreak{}Handbook\_\allowbreak{}EN.md}}
+
+\endgroup
+
+\sub{Methods and data}
+
+The tool-use benchmark [M1] concerns interactive completion. Here request outcomes are coupled through the workers. This limits the use of single-case rejection costs [M2] and makes a whole pool the relevant resampling unit [M3].
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://arxiv.org/abs/2406.12045}{Shunyu Yao et al. (2024). tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv 2406.12045.}}
+
+\entry{M2}{\href{https://doi.org/10.1109/TIT.1970.1054406}{C. K. Chow (1970). On optimum recognition error and reject tradeoff. IEEE Transactions on Information Theory. 10.1109/TIT.1970.1054406}}
+
+\entry{M3}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/aurora-ads-query}{ReviveCoding / aurora-ads-query}\par}
+
+\end{document}
